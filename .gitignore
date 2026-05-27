@@ -1,16 +1,45 @@
-# next
-.next/
+# dependencies
+node_modules
+.pnp
+.pnp.js
 
-# env
-.env.local
-.env.example
-.CLAUDE.md
+# ignore folders
+.git
 
-# claude
-.claude/
+# testing
+coverage
 
-# node modules
+# production
+build
+dist
 
-node_modules/
+# generated
+generated
+
+# misc
+.DS_Store
+*.pem
+*.crt
+*.key
+
+# debug
+*.log
+
+# vercel
+.vercel
+
+# next.js
+.next
+out
+next-env.d.ts
+
 # typescript
-tsconfig.tsbuildinfo
+*.tsbuildinfo
+
+# editor folders
+.idea
+
+# local env files
+.env*
+!.env.example
+!.env.environment.example
