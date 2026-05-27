@@ -3,6 +3,14 @@
 
 # env
 .env.local
+.env.example
+.CLAUDE.md
 
+# claude
+.claude/
+
+# node modules
+
+node_modules/
 # typescript
 tsconfig.tsbuildinfo
