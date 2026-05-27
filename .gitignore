@@ -1,0 +1,8 @@
+# next
+.next/
+
+# env
+.env.local
+
+# typescript
+tsconfig.tsbuildinfo
