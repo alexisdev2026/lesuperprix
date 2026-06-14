@@ -1,23 +1,37 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { CheckCircle, Copy, Check, Truck, MessageSquare } from "lucide-react";
+import { CheckCircle, Copy, Check, Truck, MessageSquare } from "@/lib/icons";
 import { formatFCFA } from "@/lib/utils";
 import Button from "@/components/ui/Button";
 
+interface ConfirmedOrder {
+  id: string;
+  total: number;
+  status: string;
+}
+
 export default function ConfirmationPage() {
-  const [total, setTotal] = useState(0);
-  const [orderId] = useState(() => `#OFO-${Date.now().toString().slice(-6)}`);
+  const router = useRouter();
+  const [order, setOrder] = useState<ConfirmedOrder | null>(null);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const saved = sessionStorage.getItem("checkout-total");
-    if (saved) {
-      setTotal(Number(saved));
-      sessionStorage.removeItem("checkout-total");
+    const saved = sessionStorage.getItem("checkout-order");
+    if (!saved) {
+      router.push("/");
+      return;
     }
-  }, []);
+    setOrder(JSON.parse(saved));
+    sessionStorage.removeItem("checkout-order");
+  }, [router]);
+
+  if (!order) return null;
+
+  const orderId = `#OFO-${order.id.slice(0, 8).toUpperCase()}`;
+  const total = order.total;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(orderId).then(() => {
