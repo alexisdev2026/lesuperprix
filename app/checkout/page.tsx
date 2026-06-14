@@ -1,17 +1,26 @@
 "use client";
 
-import { useState, ReactNode } from "react";
+import { useState, useEffect, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { z } from "zod";
-import { MapPin, ChevronRight, Home, Briefcase, MoreHorizontal } from "lucide-react";
+import {
+  MapPin,
+  ChevronRight,
+  Home,
+  Briefcase,
+  MoreHorizontal,
+  Plus,
+  CheckCircle,
+} from "@/lib/icons";
 import { useCartStore } from "@/store/cart";
+import { useAuthStore } from "@/store/auth";
+import { usersApi } from "@/lib/api";
+import { Address } from "@/types";
 import { formatFCFA } from "@/lib/utils";
 import Button from "@/components/ui/Button";
 
 const addressSchema = z.object({
-  firstName: z.string().min(2, "Prénom requis (min. 2 caractères)"),
-  lastName: z.string().min(2, "Nom requis (min. 2 caractères)"),
   phone: z
     .string()
     .regex(/^(\+225|225)?[0-9]{10}$/, "Numéro invalide — ex: 0701234567"),
@@ -21,8 +30,8 @@ const addressSchema = z.object({
   label: z.enum(["Maison", "Bureau", "Autre"]),
 });
 
-type AddressForm = z.infer<typeof addressSchema>;
-type FormErrors = Partial<Record<keyof AddressForm, string>>;
+type NewAddressForm = z.infer<typeof addressSchema>;
+type FormErrors = Partial<Record<keyof NewAddressForm, string>>;
 
 const COMMUNES = [
   "Abobo",
@@ -42,11 +51,15 @@ const COMMUNES = [
   "Korhogo",
 ];
 
-const LABEL_OPTIONS: Array<{ value: AddressForm["label"]; icon: ReactNode; label: string }> = [
+const LABEL_OPTIONS: Array<{ value: NewAddressForm["label"]; icon: ReactNode; label: string }> = [
   { value: "Maison", icon: <Home size={16} />, label: "Maison" },
   { value: "Bureau", icon: <Briefcase size={16} />, label: "Bureau" },
   { value: "Autre", icon: <MoreHorizontal size={16} />, label: "Autre" },
 ];
+
+function labelIcon(label: string): ReactNode {
+  return LABEL_OPTIONS.find((o) => o.value === label)?.icon ?? <MapPin size={16} />;
+}
 
 function OrderStepHeader({ step }: { step: number }) {
   const steps = [
@@ -105,10 +118,22 @@ export default function CheckoutAddressPage() {
   const total = useCartStore((s) => s.total());
   const discount = useCartStore((s) => s.discount);
   const itemCount = useCartStore((s) => s.itemCount());
+  const token = useAuthStore((s) => s.token);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
-  const [form, setForm] = useState<AddressForm>({
-    firstName: "",
-    lastName: "",
+  useEffect(() => {
+    if (!isAuthenticated()) {
+      router.push("/connexion?redirect=/checkout");
+    }
+  }, [isAuthenticated, router]);
+
+  const [savedAddresses, setSavedAddresses] = useState<Address[]>([]);
+  const [loadingAddresses, setLoadingAddresses] = useState(true);
+  const [addressesError, setAddressesError] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [showNewForm, setShowNewForm] = useState(false);
+
+  const [form, setForm] = useState<NewAddressForm>({
     phone: "",
     commune: "",
     quartier: "",
@@ -116,7 +141,32 @@ export default function CheckoutAddressPage() {
     label: "Maison",
   });
   const [errors, setErrors] = useState<FormErrors>({});
-  const [saveDefault, setSaveDefault] = useState(false);
+  const [isDefault, setIsDefault] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [apiError, setApiError] = useState("");
+
+  useEffect(() => {
+    if (!token) return;
+    usersApi
+      .getAddresses(token)
+      .then((res) => {
+        const data = (res as { data: Address[] }).data ?? [];
+        setSavedAddresses(data);
+        const def = data.find((a) => a.isDefault) ?? data[0];
+        if (def) {
+          setSelectedId(def.id);
+        } else {
+          setShowNewForm(true);
+        }
+      })
+      .catch(() => {
+        setAddressesError("Impossible de charger vos adresses enregistrées.");
+        setShowNewForm(true);
+      })
+      .finally(() => setLoadingAddresses(false));
+  }, [token]);
+
+  if (!isAuthenticated()) return null;
 
   if (items.length === 0) {
     return (
@@ -136,27 +186,69 @@ export default function CheckoutAddressPage() {
     );
   }
 
-  const setField = <K extends keyof AddressForm>(key: K, value: AddressForm[K]) => {
+  const setField = <K extends keyof NewAddressForm>(key: K, value: NewAddressForm[K]) => {
     setForm((f) => ({ ...f, [key]: value }));
     if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
+    if (apiError) setApiError("");
   };
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
+    setApiError("");
+
+    if (!showNewForm && selectedId) {
+      const addr = savedAddresses.find((a) => a.id === selectedId);
+      if (!addr) return;
+      sessionStorage.setItem(
+        "checkout-address",
+        JSON.stringify({
+          addressId: addr.id,
+          label: addr.label,
+          commune: addr.commune,
+          quartier: addr.quartier,
+          phone: addr.phone,
+          instructions: addr.instructions,
+        })
+      );
+      router.push("/checkout/livraison");
+      return;
+    }
+
     const result = addressSchema.safeParse(form);
     if (!result.success) {
       const newErrors: FormErrors = {};
       result.error.errors.forEach((err) => {
-        const key = err.path[0] as keyof AddressForm;
+        const key = err.path[0] as keyof NewAddressForm;
         newErrors[key] = err.message;
       });
       setErrors(newErrors);
       return;
     }
-    sessionStorage.setItem(
-      "checkout-address",
-      JSON.stringify({ ...result.data, saveDefault })
-    );
-    router.push("/checkout/livraison");
+
+    if (!token) return;
+    setSubmitting(true);
+    try {
+      const created = (await usersApi.createAddress(token, {
+        ...result.data,
+        city: "Abidjan",
+        isDefault,
+      })) as Address;
+      sessionStorage.setItem(
+        "checkout-address",
+        JSON.stringify({
+          addressId: created.id,
+          label: created.label,
+          commune: created.commune,
+          quartier: created.quartier,
+          phone: created.phone,
+          instructions: created.instructions,
+        })
+      );
+      router.push("/checkout/livraison");
+    } catch {
+      setApiError("Impossible d'enregistrer cette adresse. Veuillez réessayer.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -164,7 +256,7 @@ export default function CheckoutAddressPage() {
       <OrderStepHeader step={1} />
 
       <div className="flex flex-col lg:flex-row gap-8">
-        {/* Left — Form */}
+        {/* Left — Adresse */}
         <div className="flex-1">
           <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
             <div className="flex items-center gap-2 mb-6">
@@ -174,181 +266,235 @@ export default function CheckoutAddressPage() {
               </h1>
             </div>
 
-            <div className="space-y-5">
-              {/* First name + Last name */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <label className="text-sm font-semibold text-gray-700 font-sans">
-                    Prénom <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={form.firstName}
-                    onChange={(e) => setField("firstName", e.target.value)}
-                    placeholder="Kouamé"
-                    className={`w-full border rounded-lg px-3 py-2.5 text-sm font-sans focus:outline-none transition-colors ${
-                      errors.firstName
-                        ? "border-red-400 focus:border-red-500"
-                        : "border-gray-200 focus:border-brand-orange"
-                    }`}
-                  />
-                  {errors.firstName && (
-                    <p className="text-xs text-red-500 font-sans">{errors.firstName}</p>
-                  )}
-                </div>
-                <div className="space-y-1">
-                  <label className="text-sm font-semibold text-gray-700 font-sans">
-                    Nom <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={form.lastName}
-                    onChange={(e) => setField("lastName", e.target.value)}
-                    placeholder="Brou"
-                    className={`w-full border rounded-lg px-3 py-2.5 text-sm font-sans focus:outline-none transition-colors ${
-                      errors.lastName
-                        ? "border-red-400 focus:border-red-500"
-                        : "border-gray-200 focus:border-brand-orange"
-                    }`}
-                  />
-                  {errors.lastName && (
-                    <p className="text-xs text-red-500 font-sans">{errors.lastName}</p>
-                  )}
-                </div>
+            {addressesError && (
+              <div className="mb-4 bg-yellow-50 border border-yellow-200 rounded-lg px-3 py-2.5">
+                <p className="text-xs text-yellow-700 font-sans">{addressesError}</p>
               </div>
+            )}
 
-              {/* Phone */}
-              <div className="space-y-1">
-                <label className="text-sm font-semibold text-gray-700 font-sans">
-                  Numéro de téléphone <span className="text-red-500">*</span>
-                </label>
-                <div className="flex gap-2">
-                  <span className="border border-gray-200 rounded-lg px-3 py-2.5 text-sm font-sans text-gray-500 bg-gray-50 flex items-center">
-                    +225
-                  </span>
-                  <input
-                    type="tel"
-                    value={form.phone}
-                    onChange={(e) => setField("phone", e.target.value)}
-                    placeholder="07 01 23 45 67"
-                    className={`flex-1 border rounded-lg px-3 py-2.5 text-sm font-sans focus:outline-none transition-colors ${
-                      errors.phone
-                        ? "border-red-400 focus:border-red-500"
-                        : "border-gray-200 focus:border-brand-orange"
-                    }`}
-                  />
-                </div>
-                {errors.phone && (
-                  <p className="text-xs text-red-500 font-sans">{errors.phone}</p>
-                )}
-              </div>
+            {loadingAddresses ? (
+              <p className="text-sm text-gray-400 font-sans">Chargement de vos adresses...</p>
+            ) : (
+              <>
+                {savedAddresses.length > 0 && !showNewForm && (
+                  <div className="space-y-3 mb-6">
+                    {savedAddresses.map((addr) => {
+                      const isSelected = selectedId === addr.id;
+                      return (
+                        <button
+                          key={addr.id}
+                          type="button"
+                          onClick={() => setSelectedId(addr.id)}
+                          aria-label={`Sélectionner l'adresse ${addr.label}`}
+                          className={`w-full text-left border-2 rounded-xl p-4 transition-all duration-150 ${
+                            isSelected
+                              ? "border-brand-orange bg-orange-50"
+                              : "border-gray-100 hover:border-gray-300 bg-white"
+                          }`}
+                        >
+                          <div className="flex items-start gap-3">
+                            <div
+                              className={`mt-0.5 flex-shrink-0 p-2 rounded-lg ${
+                                isSelected ? "text-brand-orange bg-orange-100" : "text-gray-400 bg-gray-100"
+                              }`}
+                            >
+                              {labelIcon(addr.label)}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <p className={`font-semibold text-sm font-sans ${isSelected ? "text-brand-orange" : "text-gray-800"}`}>
+                                  {addr.label}
+                                </p>
+                                {addr.isDefault && (
+                                  <span className="text-[10px] font-bold text-brand-cash bg-[#E8F5E9] px-2 py-0.5 rounded-full">
+                                    Par défaut
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-sm text-gray-700 font-sans mt-0.5">
+                                {addr.quartier}, {addr.commune}
+                              </p>
+                              <p className="text-xs text-gray-400 font-sans">{addr.phone}</p>
+                            </div>
+                            {isSelected && (
+                              <CheckCircle size={18} className="text-brand-orange flex-shrink-0" />
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })}
 
-              {/* Commune */}
-              <div className="space-y-1">
-                <label className="text-sm font-semibold text-gray-700 font-sans">
-                  Commune <span className="text-red-500">*</span>
-                </label>
-                <select
-                  value={form.commune}
-                  onChange={(e) => setField("commune", e.target.value)}
-                  className={`w-full border rounded-lg px-3 py-2.5 text-sm font-sans focus:outline-none transition-colors appearance-none bg-white ${
-                    errors.commune
-                      ? "border-red-400 focus:border-red-500"
-                      : "border-gray-200 focus:border-brand-orange"
-                  }`}
-                >
-                  <option value="">Sélectionner une commune</option>
-                  {COMMUNES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-                {errors.commune && (
-                  <p className="text-xs text-red-500 font-sans">{errors.commune}</p>
-                )}
-              </div>
-
-              {/* Quartier */}
-              <div className="space-y-1">
-                <label className="text-sm font-semibold text-gray-700 font-sans">
-                  Quartier / Adresse <span className="text-red-500">*</span>
-                </label>
-                <textarea
-                  value={form.quartier}
-                  onChange={(e) => setField("quartier", e.target.value)}
-                  placeholder="Ex: Cocody Riviera 3, Rue des Jardins"
-                  rows={2}
-                  className={`w-full border rounded-lg px-3 py-2.5 text-sm font-sans focus:outline-none transition-colors resize-none ${
-                    errors.quartier
-                      ? "border-red-400 focus:border-red-500"
-                      : "border-gray-200 focus:border-brand-orange"
-                  }`}
-                />
-                {errors.quartier && (
-                  <p className="text-xs text-red-500 font-sans">{errors.quartier}</p>
-                )}
-              </div>
-
-              {/* Instructions */}
-              <div className="space-y-1">
-                <label className="text-sm font-semibold text-gray-700 font-sans">
-                  Instructions de livraison{" "}
-                  <span className="text-gray-400 font-normal">(optionnel)</span>
-                </label>
-                <textarea
-                  value={form.instructions}
-                  onChange={(e) => setField("instructions", e.target.value)}
-                  placeholder="Ex: Immeuble bleu en face de la mosquée, appeler avant d'arriver"
-                  rows={2}
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm font-sans focus:outline-none focus:border-brand-orange transition-colors resize-none"
-                />
-              </div>
-
-              {/* Address label */}
-              <div className="space-y-2">
-                <label className="text-sm font-semibold text-gray-700 font-sans">
-                  Type d'adresse
-                </label>
-                <div className="flex gap-3">
-                  {LABEL_OPTIONS.map((opt) => (
                     <button
-                      key={opt.value}
                       type="button"
-                      onClick={() => setField("label", opt.value)}
-                      aria-label={`Sélectionner ${opt.label}`}
-                      className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border-2 text-sm font-semibold font-sans transition-colors ${
-                        form.label === opt.value
-                          ? "border-brand-orange text-brand-orange bg-orange-50"
-                          : "border-gray-200 text-gray-500 hover:border-gray-300"
-                      }`}
+                      onClick={() => {
+                        setShowNewForm(true);
+                        setSelectedId(null);
+                      }}
+                      className="w-full flex items-center justify-center gap-2 border-2 border-dashed border-gray-200 rounded-xl p-3 text-sm font-semibold text-gray-500 font-sans hover:border-brand-orange hover:text-brand-orange transition-colors"
                     >
-                      {opt.icon}
-                      {opt.label}
+                      <Plus size={16} />
+                      Ajouter une nouvelle adresse
                     </button>
-                  ))}
-                </div>
-              </div>
+                  </div>
+                )}
 
-              {/* Save default checkbox */}
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={saveDefault}
-                  onChange={(e) => setSaveDefault(e.target.checked)}
-                  className="w-4 h-4 accent-brand-orange"
-                />
-                <span className="text-sm text-gray-600 font-sans">
-                  Sauvegarder comme adresse par défaut
-                </span>
-              </label>
-            </div>
+                {showNewForm && (
+                  <div className="space-y-5">
+                    {savedAddresses.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowNewForm(false);
+                          const def = savedAddresses.find((a) => a.isDefault) ?? savedAddresses[0];
+                          setSelectedId(def?.id ?? null);
+                        }}
+                        className="text-xs text-brand-orange font-semibold font-sans hover:underline"
+                      >
+                        ← Choisir une adresse enregistrée
+                      </button>
+                    )}
+
+                    {/* Phone */}
+                    <div className="space-y-1">
+                      <label className="text-sm font-semibold text-gray-700 font-sans">
+                        Numéro de téléphone <span className="text-red-500">*</span>
+                      </label>
+                      <div className="flex gap-2">
+                        <span className="border border-gray-200 rounded-lg px-3 py-2.5 text-sm font-sans text-gray-500 bg-gray-50 flex items-center">
+                          +225
+                        </span>
+                        <input
+                          type="tel"
+                          value={form.phone}
+                          onChange={(e) => setField("phone", e.target.value)}
+                          placeholder="07 01 23 45 67"
+                          className={`flex-1 border rounded-lg px-3 py-2.5 text-sm font-sans focus:outline-none transition-colors ${
+                            errors.phone
+                              ? "border-red-400 focus:border-red-500"
+                              : "border-gray-200 focus:border-brand-orange"
+                          }`}
+                        />
+                      </div>
+                      {errors.phone && (
+                        <p className="text-xs text-red-500 font-sans">{errors.phone}</p>
+                      )}
+                    </div>
+
+                    {/* Commune */}
+                    <div className="space-y-1">
+                      <label className="text-sm font-semibold text-gray-700 font-sans">
+                        Commune <span className="text-red-500">*</span>
+                      </label>
+                      <select
+                        value={form.commune}
+                        onChange={(e) => setField("commune", e.target.value)}
+                        className={`w-full border rounded-lg px-3 py-2.5 text-sm font-sans focus:outline-none transition-colors appearance-none bg-white ${
+                          errors.commune
+                            ? "border-red-400 focus:border-red-500"
+                            : "border-gray-200 focus:border-brand-orange"
+                        }`}
+                      >
+                        <option value="">Sélectionner une commune</option>
+                        {COMMUNES.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.commune && (
+                        <p className="text-xs text-red-500 font-sans">{errors.commune}</p>
+                      )}
+                    </div>
+
+                    {/* Quartier */}
+                    <div className="space-y-1">
+                      <label className="text-sm font-semibold text-gray-700 font-sans">
+                        Quartier / Adresse <span className="text-red-500">*</span>
+                      </label>
+                      <textarea
+                        value={form.quartier}
+                        onChange={(e) => setField("quartier", e.target.value)}
+                        placeholder="Ex: Cocody Riviera 3, Rue des Jardins"
+                        rows={2}
+                        className={`w-full border rounded-lg px-3 py-2.5 text-sm font-sans focus:outline-none transition-colors resize-none ${
+                          errors.quartier
+                            ? "border-red-400 focus:border-red-500"
+                            : "border-gray-200 focus:border-brand-orange"
+                        }`}
+                      />
+                      {errors.quartier && (
+                        <p className="text-xs text-red-500 font-sans">{errors.quartier}</p>
+                      )}
+                    </div>
+
+                    {/* Instructions */}
+                    <div className="space-y-1">
+                      <label className="text-sm font-semibold text-gray-700 font-sans">
+                        Instructions de livraison{" "}
+                        <span className="text-gray-400 font-normal">(optionnel)</span>
+                      </label>
+                      <textarea
+                        value={form.instructions}
+                        onChange={(e) => setField("instructions", e.target.value)}
+                        placeholder="Ex: Immeuble bleu en face de la mosquée, appeler avant d'arriver"
+                        rows={2}
+                        className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm font-sans focus:outline-none focus:border-brand-orange transition-colors resize-none"
+                      />
+                    </div>
+
+                    {/* Address label */}
+                    <div className="space-y-2">
+                      <label className="text-sm font-semibold text-gray-700 font-sans">
+                        Type d'adresse
+                      </label>
+                      <div className="flex gap-3">
+                        {LABEL_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => setField("label", opt.value)}
+                            aria-label={`Sélectionner ${opt.label}`}
+                            className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border-2 text-sm font-semibold font-sans transition-colors ${
+                              form.label === opt.value
+                                ? "border-brand-orange text-brand-orange bg-orange-50"
+                                : "border-gray-200 text-gray-500 hover:border-gray-300"
+                            }`}
+                          >
+                            {opt.icon}
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Default checkbox */}
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={isDefault}
+                        onChange={(e) => setIsDefault(e.target.checked)}
+                        className="w-4 h-4 accent-brand-orange"
+                      />
+                      <span className="text-sm text-gray-600 font-sans">
+                        Définir comme adresse par défaut
+                      </span>
+                    </label>
+                  </div>
+                )}
+
+                {apiError && (
+                  <p className="text-sm text-red-500 font-sans mt-4">{apiError}</p>
+                )}
+              </>
+            )}
 
             <div className="mt-8 flex justify-end">
               <Button
                 variant="primary"
                 size="lg"
                 onClick={handleContinue}
+                loading={submitting}
+                disabled={loadingAddresses}
                 className="w-full md:w-auto min-w-40"
               >
                 Continuer
