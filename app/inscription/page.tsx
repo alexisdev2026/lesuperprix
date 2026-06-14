@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Eye, EyeOff, UserPlus } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Eye, EyeOff, UserPlus } from "@/lib/icons";
 import { z } from "zod";
 import { useAuthStore } from "@/store/auth";
 import { authApi } from "@/lib/api";
@@ -31,9 +31,22 @@ const registerSchema = z
 type RegisterForm = z.infer<typeof registerSchema>;
 type FormErrors = Partial<Record<keyof RegisterForm, string>>;
 
-export default function InscriptionPage() {
+function InscriptionForm() {
   const router = useRouter();
-  const setUser = useAuthStore((s) => s.setUser);
+  const searchParams = useSearchParams();
+  const redirect = searchParams.get("redirect");
+  const { setUser, user, isAuthenticated } = useAuthStore((s) => ({
+    setUser:         s.setUser,
+    user:            s.user,
+    isAuthenticated: s.isAuthenticated,
+  }));
+
+  useEffect(() => {
+    if (isAuthenticated() && user) {
+      const dest = user.role === "ADMIN" ? "/admin" : user.role === "VENDOR" ? "/vendeur" : "/compte";
+      router.replace(redirect ?? dest);
+    }
+  }, [isAuthenticated, user, router, redirect]);
 
   const [form, setForm] = useState<RegisterForm>({
     firstName: "",
@@ -77,9 +90,9 @@ export default function InscriptionPage() {
         email: result.data.email,
         password: result.data.password,
         phone: result.data.phone || undefined,
-      }) as { user: User; token: string };
-      setUser(response.user, response.token);
-      router.push("/compte");
+      });
+      setUser(response.user as User, response.accessToken, response.refreshToken);
+      router.push(redirect ?? "/compte");
     } catch {
       setApiError(
         "Impossible de créer le compte. Cet email est peut-être déjà utilisé."
@@ -305,7 +318,7 @@ export default function InscriptionPage() {
           <p className="text-center text-sm font-sans text-gray-600">
             Déjà un compte ?{" "}
             <Link
-              href="/connexion"
+              href={redirect ? `/connexion?redirect=${encodeURIComponent(redirect)}` : "/connexion"}
               className="text-brand-orange font-semibold hover:underline"
             >
               Se connecter
@@ -314,5 +327,13 @@ export default function InscriptionPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function InscriptionPage() {
+  return (
+    <Suspense fallback={null}>
+      <InscriptionForm />
+    </Suspense>
   );
 }
