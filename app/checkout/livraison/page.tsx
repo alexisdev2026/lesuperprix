@@ -2,7 +2,7 @@
 
 import { useState, ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronRight, ChevronLeft, Truck, Zap, MapPin, CheckCircle } from "lucide-react";
+import { ChevronRight, ChevronLeft, Truck, Zap, MapPin, CheckCircle } from "@/lib/icons";
 import { useCartStore } from "@/store/cart";
 import { formatFCFA, cn } from "@/lib/utils";
 import Button from "@/components/ui/Button";
@@ -18,7 +18,7 @@ interface ShippingOption {
 
 const SHIPPING_OPTIONS: ShippingOption[] = [
   {
-    id: "standard",
+    id: "STANDARD",
     label: "Livraison Standard",
     delay: "2-3 jours ouvrés",
     price: 1500,
@@ -26,7 +26,7 @@ const SHIPPING_OPTIONS: ShippingOption[] = [
     icon: <Truck size={22} />,
   },
   {
-    id: "express",
+    id: "EXPRESS",
     label: "Livraison Express",
     delay: "Aujourd'hui si commande avant 14h",
     price: 3500,
@@ -34,10 +34,10 @@ const SHIPPING_OPTIONS: ShippingOption[] = [
     icon: <Zap size={22} />,
   },
   {
-    id: "pickup",
+    id: "RELAY",
     label: "Point Relais",
     delay: "24h",
-    price: 500,
+    price: 1000,
     description: "Retirez chez un partenaire près de chez vous",
     icon: <MapPin size={22} />,
   },
@@ -103,17 +103,17 @@ export default function CheckoutLivraisonPage() {
 
   const isFreeShipping = subtotal >= FREE_THRESHOLD;
 
-  const [selectedId, setSelectedId] = useState("standard");
+  const [selectedId, setSelectedId] = useState("STANDARD");
 
   const selectedOption = SHIPPING_OPTIONS.find((o) => o.id === selectedId)!;
-  const shippingPrice = isFreeShipping ? 0 : selectedOption.price;
+  const shippingPrice = isFreeShipping && selectedOption.id === "STANDARD" ? 0 : selectedOption.price;
   const total = subtotal + shippingPrice - discount;
 
   const handleContinue = () => {
     sessionStorage.setItem(
       "checkout-shipping",
       JSON.stringify({
-        id: selectedOption.id,
+        shippingMode: selectedOption.id,
         label: selectedOption.label,
         delay: selectedOption.delay,
         price: shippingPrice,
@@ -141,14 +141,14 @@ export default function CheckoutLivraisonPage() {
               <div className="mb-5 bg-[#E8F5E9] border border-[#A5D6A7] rounded-lg px-4 py-2.5 flex items-center gap-2">
                 <CheckCircle size={16} className="text-brand-cash flex-shrink-0" />
                 <p className="text-sm font-semibold text-brand-cash font-sans">
-                  Livraison gratuite — votre commande dépasse {formatFCFA(FREE_THRESHOLD)}
+                  Livraison standard gratuite — votre commande dépasse {formatFCFA(FREE_THRESHOLD)}
                 </p>
               </div>
             )}
 
             <div className="space-y-3">
               {SHIPPING_OPTIONS.map((option) => {
-                const effectivePrice = isFreeShipping ? 0 : option.price;
+                const effectivePrice = isFreeShipping && option.id === "STANDARD" ? 0 : option.price;
                 const isSelected = selectedId === option.id;
                 return (
                   <button
