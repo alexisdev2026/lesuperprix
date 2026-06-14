@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Eye, EyeOff, LogIn } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Eye, EyeOff, LogIn } from "@/lib/icons";
 import { z } from "zod";
 import { useAuthStore } from "@/store/auth";
 import { authApi } from "@/lib/api";
@@ -18,9 +18,27 @@ const loginSchema = z.object({
 type LoginForm = z.infer<typeof loginSchema>;
 type FormErrors = Partial<Record<keyof LoginForm, string>>;
 
-export default function ConnexionPage() {
+function redirectByRole(role: string): string {
+  if (role === "ADMIN")  return "/admin";
+  if (role === "VENDOR") return "/vendeur";
+  return "/compte";
+}
+
+function ConnexionForm() {
   const router = useRouter();
-  const setUser = useAuthStore((s) => s.setUser);
+  const searchParams = useSearchParams();
+  const redirect = searchParams.get("redirect");
+  const { setUser, user, isAuthenticated } = useAuthStore((s) => ({
+    setUser:         s.setUser,
+    user:            s.user,
+    isAuthenticated: s.isAuthenticated,
+  }));
+
+  useEffect(() => {
+    if (isAuthenticated() && user) {
+      router.replace(redirect ?? redirectByRole(user.role));
+    }
+  }, [isAuthenticated, user, router, redirect]);
 
   const [form, setForm] = useState<LoginForm>({ email: "", password: "" });
   const [errors, setErrors] = useState<FormErrors>({});
@@ -51,12 +69,9 @@ export default function ConnexionPage() {
     setApiError("");
 
     try {
-      const response = await authApi.login(result.data.email, result.data.password) as {
-        user: User;
-        token: string;
-      };
-      setUser(response.user, response.token);
-      router.push("/compte");
+      const response = await authApi.login(result.data.email, result.data.password);
+      setUser(response.user as User, response.accessToken, response.refreshToken);
+      router.push(redirect ?? "/compte");
     } catch {
       setApiError("Email ou mot de passe incorrect. Vérifiez vos informations.");
     } finally {
@@ -143,11 +158,14 @@ export default function ConnexionPage() {
               )}
             </div>
 
-            {/* Forgot password (disabled) */}
+            {/* Forgot password */}
             <div className="flex justify-end">
-              <span className="text-xs text-gray-300 font-sans cursor-not-allowed select-none">
+              <Link
+                href="/mot-de-passe-oublie"
+                className="text-xs text-brand-orange font-sans hover:underline"
+              >
                 Mot de passe oublié ?
-              </span>
+              </Link>
             </div>
 
             {/* API error */}
@@ -181,7 +199,7 @@ export default function ConnexionPage() {
           <p className="text-center text-sm font-sans text-gray-600">
             Pas encore de compte ?{" "}
             <Link
-              href="/inscription"
+              href={redirect ? `/inscription?redirect=${encodeURIComponent(redirect)}` : "/inscription"}
               className="text-brand-orange font-semibold hover:underline"
             >
               S'inscrire
@@ -190,5 +208,13 @@ export default function ConnexionPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ConnexionPage() {
+  return (
+    <Suspense fallback={null}>
+      <ConnexionForm />
+    </Suspense>
   );
 }
