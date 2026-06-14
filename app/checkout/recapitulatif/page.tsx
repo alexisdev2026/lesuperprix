@@ -9,28 +9,33 @@ import {
   MapPin,
   Truck,
   AlertTriangle,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useCartStore } from "@/store/cart";
 import { useAuthStore } from "@/store/auth";
-import { ordersApi } from "@/lib/api";
+import { cartApi, ordersApi } from "@/lib/api";
 import { formatFCFA, cn } from "@/lib/utils";
 import Button from "@/components/ui/Button";
 
 interface SavedAddress {
-  firstName: string;
-  lastName: string;
-  phone: string;
+  addressId: string;
+  label: string;
   commune: string;
   quartier: string;
+  phone: string;
   instructions?: string;
-  label: string;
 }
 
 interface SavedShipping {
-  id: string;
+  shippingMode: string;
   label: string;
   delay: string;
   price: number;
+}
+
+interface OrderResponse {
+  id: string;
+  total: number;
+  status: string;
 }
 
 function OrderStepHeader({ step }: { step: number }) {
@@ -87,6 +92,7 @@ export default function CheckoutRecapPage() {
   const items = useCartStore((s) => s.items);
   const subtotal = useCartStore((s) => s.subtotal());
   const discount = useCartStore((s) => s.discount);
+  const couponCode = useCartStore((s) => s.couponCode);
   const clearCart = useCartStore((s) => s.clearCart);
   const token = useAuthStore((s) => s.token);
 
@@ -99,38 +105,50 @@ export default function CheckoutRecapPage() {
   useEffect(() => {
     const savedAddress = sessionStorage.getItem("checkout-address");
     const savedShipping = sessionStorage.getItem("checkout-shipping");
-    if (savedAddress) setAddress(JSON.parse(savedAddress));
-    if (savedShipping) setShipping(JSON.parse(savedShipping));
-  }, []);
+    if (!savedAddress || !savedShipping) {
+      router.push("/checkout");
+      return;
+    }
+    setAddress(JSON.parse(savedAddress));
+    setShipping(JSON.parse(savedShipping));
+  }, [router]);
 
   const shippingPrice = shipping?.price ?? 1500;
   const total = subtotal + shippingPrice - discount;
 
   const handleConfirm = async () => {
+    if (!address || !shipping) return;
+    if (!token) {
+      setApiError("Session expirée. Veuillez vous reconnecter.");
+      return;
+    }
+
     setLoading(true);
     setApiError("");
     try {
-      await ordersApi.create(token ?? "", {
-        items: items.map((i) => ({
-          productId: i.product.id,
-          quantity: i.quantity,
-          unitPrice: i.product.price,
-        })),
-        address,
-        shipping,
-        paymentMethod: "CASH",
-        subtotal,
-        shippingPrice,
-        discount,
-        total,
-      });
-    } catch {
-      // Backend not available — continue gracefully
-    } finally {
-      sessionStorage.setItem("checkout-total", String(total));
+      await cartApi.clear(token);
+      for (const item of items) {
+        await cartApi.add(token, item.product.id, item.quantity);
+      }
+
+      const order = (await ordersApi.create(token, {
+        addressId: address.addressId,
+        shippingMode: shipping.shippingMode,
+        couponCode: couponCode || undefined,
+      })) as OrderResponse;
+
+      sessionStorage.setItem(
+        "checkout-order",
+        JSON.stringify({ id: order.id, total: order.total, status: order.status })
+      );
       clearCart();
-      setLoading(false);
       router.push("/checkout/confirmation");
+    } catch (err) {
+      setApiError(
+        err instanceof Error ? err.message : "Une erreur est survenue. Veuillez réessayer."
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -164,9 +182,7 @@ export default function CheckoutRecapPage() {
                 </button>
               </div>
               <div className="text-sm font-sans text-gray-700 space-y-0.5">
-                <p className="font-semibold">
-                  {address.firstName} {address.lastName}
-                </p>
+                <p className="font-semibold">{address.label}</p>
                 <p className="text-gray-500">{address.phone}</p>
                 <p>
                   {address.quartier}, {address.commune}
