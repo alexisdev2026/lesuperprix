@@ -1,22 +1,32 @@
 import { notFound } from "next/navigation";
-import { PRODUCTS } from "@/lib/mock-data";
 import ProductDetail from "./ProductDetail";
 
 interface Props {
   params: { slug: string };
 }
 
-export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ slug: p.slug }));
-}
+export const dynamic = "force-dynamic";
 
-export default function ProduitPage({ params }: Props) {
-  const product = PRODUCTS.find((p) => p.slug === params.slug);
-  if (!product) notFound();
+export default async function ProduitPage({ params }: Props) {
+  const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
 
-  const similar = PRODUCTS.filter(
-    (p) => p.category === product.category && p.id !== product.id
-  ).slice(0, 4);
+  try {
+    const productRes = await fetch(`${API}/products/${params.slug}`, { cache: "no-store" });
+    if (!productRes.ok) notFound();
+    const product = await productRes.json();
 
-  return <ProductDetail product={product} similar={similar} />;
+    const categorySlug = product.category?.slug ?? product.categorySlug ?? "";
+    const similarRes = await fetch(
+      `${API}/products?category=${categorySlug}&limit=5`,
+      { cache: "no-store" }
+    ).catch(() => null);
+
+    const similar = similarRes?.ok
+      ? ((await similarRes.json()).data ?? []).filter((p: { id: string }) => p.id !== product.id).slice(0, 4)
+      : [];
+
+    return <ProductDetail product={product} similar={similar} />;
+  } catch {
+    notFound();
+  }
 }

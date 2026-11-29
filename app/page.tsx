@@ -1,109 +1,72 @@
-import Link from "next/link";
-import { PRODUCTS, CATEGORIES, BANNERS } from "@/lib/mock-data";
-import HeroBanner from "@/components/home/HeroBanner";
-import TrustBar from "@/components/home/TrustBar";
-import CashBanner from "@/components/home/CashBanner";
+import HeroSection from "@/components/home/HeroSection";
 import FlashSales from "@/components/home/FlashSales";
-import ProductCard from "@/components/product/ProductCard";
+import CategoryGrid from "@/components/home/CategoryGrid";
+import CategoryRow from "@/components/home/CategoryRow";
+import PromoBanner from "@/components/home/PromoBanner";
+import TrustBar from "@/components/home/TrustBar";
+import type { Banner, Category, Product } from "@/types";
 
-export default function HomePage() {
-  const newProducts = PRODUCTS.filter((p) => p.badge === "NEW").slice(0, 8);
-  const bestSellers = [...PRODUCTS]
-    .sort((a, b) => b.soldCount - a.soldCount)
-    .slice(0, 8);
+const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
+
+async function apiFetch<T>(path: string): Promise<T> {
+  try {
+    const res = await fetch(`${API}${path}`, { cache: "no-store" });
+    if (!res.ok) return [] as unknown as T;
+    const json = await res.json();
+    return (json.data ?? json) as T;
+  } catch {
+    return [] as unknown as T;
+  }
+}
+
+export default async function HomePage() {
+  const [banners, categories, flashProducts] = await Promise.all([
+    apiFetch<Banner[]>("/banners"),
+    apiFetch<Category[]>("/categories"),
+    apiFetch<Product[]>("/products/flash-sales"),
+  ]);
+
+  const categoryProducts = await Promise.all(
+    categories.map((cat) =>
+      apiFetch<Product[]>(`/products?category=${cat.slug}&limit=6`)
+    )
+  );
+
+  const heroBanners = (banners as Banner[]).filter(
+    (b) => b.type === "HERO" || b.type === "PROMO"
+  );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-6 space-y-10">
-      {/* Hero */}
-      <HeroBanner banners={BANNERS} />
+    <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-6 space-y-8">
 
-      {/* Trust bar */}
+      {/* 1 — Hero éditorial */}
+      <HeroSection categories={categories} banners={heroBanners} />
+
+      {/* 2 — Catégories */}
+      <CategoryGrid categories={categories} />
+
+      {/* 3 — Ventes Flash / Meilleures ventes */}
+      <FlashSales products={flashProducts} />
+
+      {/* 4 — Produits par catégorie */}
+      <div className="space-y-6">
+        {categories.map((cat, i) => (
+          <CategoryRow
+            key={cat.id}
+            name={cat.name}
+            slug={cat.slug}
+            icon={cat.icon}
+            products={categoryProducts[i] ?? []}
+          />
+        ))}
+      </div>
+
+      {/* 5 — Promo banner */}
+      <PromoBanner />
+
+      {/* 6 — Trust bar */}
       <TrustBar />
 
-      {/* Cash banner */}
-      <CashBanner />
-
-      {/* Flash sales */}
-      <FlashSales products={PRODUCTS} />
-
-      {/* Categories populaires */}
-      <section aria-labelledby="categories-heading">
-        <h2
-          id="categories-heading"
-          className="font-display text-xl md:text-2xl font-extrabold text-gray-900 mb-4"
-        >
-          Catégories populaires
-        </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-          {CATEGORIES.map((cat) => (
-            <Link
-              key={cat.id}
-              href={`/categories/${cat.slug}`}
-              className="flex flex-col items-center gap-2 bg-gray-50 hover:bg-orange-50 border border-gray-100 hover:border-brand-orange rounded-xl py-5 px-3 text-center transition-colors group"
-            >
-              <span className="text-3xl" aria-hidden="true">
-                {cat.icon}
-              </span>
-              <p className="font-display font-bold text-sm text-gray-800 group-hover:text-brand-orange transition-colors">
-                {cat.name}
-              </p>
-              {cat.productCount !== undefined && (
-                <p className="text-xs text-gray-400 font-sans">
-                  {cat.productCount} produits
-                </p>
-              )}
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Nouveautes */}
-      {newProducts.length > 0 && (
-        <section aria-labelledby="new-heading">
-          <div className="flex items-center justify-between mb-4">
-            <h2
-              id="new-heading"
-              className="font-display text-xl md:text-2xl font-extrabold text-gray-900"
-            >
-              Nouveautés
-            </h2>
-            <Link
-              href="/categories"
-              className="text-sm text-brand-orange font-semibold hover:underline"
-            >
-              Voir tout
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-            {newProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Meilleures ventes */}
-      <section aria-labelledby="bestsellers-heading">
-        <div className="flex items-center justify-between mb-4">
-          <h2
-            id="bestsellers-heading"
-            className="font-display text-xl md:text-2xl font-extrabold text-gray-900"
-          >
-            Meilleures ventes
-          </h2>
-          <Link
-            href="/categories"
-            className="text-sm text-brand-orange font-semibold hover:underline"
-          >
-            Voir tout
-          </Link>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-          {bestSellers.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      </section>
     </div>
   );
 }

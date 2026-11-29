@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/lib/icons";
 import { ButtonHTMLAttributes } from "react";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -10,11 +10,11 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
   primary:
-    "bg-brand-orange text-white hover:bg-orange-600 active:bg-orange-700 disabled:bg-orange-300",
+    "bg-brand-navy text-white hover:bg-brand-forest active:bg-brand-dark disabled:opacity-50",
   secondary:
-    "bg-brand-navy text-white hover:bg-blue-900 active:bg-blue-950 disabled:bg-blue-300",
+    "bg-gray-900 text-white hover:bg-gray-800 active:bg-gray-700 disabled:opacity-50",
   outline:
-    "border-2 border-brand-orange text-brand-orange bg-transparent hover:bg-orange-50 active:bg-orange-100 disabled:border-orange-200 disabled:text-orange-200",
+    "border-2 border-brand-navy text-brand-navy bg-transparent hover:bg-brand-navy/8 active:bg-brand-navy/12 disabled:opacity-40",
   ghost:
     "bg-transparent text-gray-700 hover:bg-gray-100 active:bg-gray-200 disabled:text-gray-300",
 };

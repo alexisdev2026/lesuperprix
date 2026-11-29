@@ -13,7 +13,7 @@ export default function PaymentBanner() {
       </div>
       <Link
         href="/aide"
-        className="flex-shrink-0 bg-white text-brand-orange font-bold px-5 py-2 rounded-full text-sm hover:bg-orange-50 transition-colors"
+        className="flex-shrink-0 bg-white text-brand-navy font-bold px-5 py-2 rounded-full text-sm hover:bg-white/90 transition-colors"
       >
         En savoir plus
       </Link>

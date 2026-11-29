@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { X, ShoppingCart, Trash2, Package, Plus, Minus } from "lucide-react";
+import { X, ShoppingCart, Trash2, Package, Plus, Minus } from "@/lib/icons";
 import { useCartStore } from "@/store/cart";
 import { useUIStore } from "@/store/ui";
 import { formatFCFA, cn } from "@/lib/utils";
@@ -111,18 +111,18 @@ export default function CartDrawer() {
                         <button
                           onClick={() => updateQuantity(product.id, quantity - 1)}
                           aria-label={`Diminuer la quantite de ${product.name}`}
-                          className="w-6 h-6 flex items-center justify-center rounded-md hover:bg-white transition-colors text-gray-600"
+                          className="w-8 h-8 flex items-center justify-center rounded-md hover:bg-white transition-colors text-gray-600"
                         >
-                          <Minus size={12} />
+                          <Minus size={14} />
                         </button>
-                        <span className="w-6 text-center text-sm font-bold font-display text-gray-800">
+                        <span className="w-7 text-center text-sm font-bold font-display text-gray-800">
                           {quantity}
                         </span>
                         <button
                           onClick={() => updateQuantity(product.id, quantity + 1)}
                           aria-label={`Augmenter la quantite de ${product.name}`}
                           disabled={quantity >= product.stock}
-                          className="w-6 h-6 flex items-center justify-center rounded-md hover:bg-white transition-colors text-gray-600 disabled:opacity-30 disabled:cursor-not-allowed"
+                          className="w-8 h-8 flex items-center justify-center rounded-md hover:bg-white transition-colors text-gray-600 disabled:opacity-30 disabled:cursor-not-allowed"
                         >
                           <Plus size={12} />
                         </button>

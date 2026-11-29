@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { CheckCircle, XCircle, Info, X } from "lucide-react";
+import { CheckCircle, XCircle, Info, X } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface ToastProps {

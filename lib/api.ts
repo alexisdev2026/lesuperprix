@@ -1,70 +1,400 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
+async function request<T>(path: string, options?: RequestInit, isRetry = false): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
-    headers: { "Content-Type": "application/json", ...options?.headers },
     ...options,
+    headers: { "Content-Type": "application/json", ...options?.headers },
   });
-  if (!res.ok) throw new Error(`API error ${res.status}: ${path}`);
+
+  if (res.status === 401 && !isRetry) {
+    const { useAuthStore } = await import("@/store/auth");
+    const store = useAuthStore.getState();
+    if (store.refreshToken) {
+      try {
+        const refreshRes = await fetch(`${API_BASE}/auth/refresh`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ refreshToken: store.refreshToken }),
+        });
+        if (!refreshRes.ok) throw new Error("refresh_failed");
+        const { accessToken, refreshToken: newRefresh } = await refreshRes.json();
+        store.setToken(accessToken, newRefresh);
+        const headers = { ...(options?.headers as Record<string, string>) };
+        if (headers.Authorization) headers.Authorization = `Bearer ${accessToken}`;
+        return request<T>(path, { ...options, headers }, true);
+      } catch {
+        store.logout();
+        throw new Error("Session expirée. Veuillez vous reconnecter.");
+      }
+    }
+    store.logout();
+  }
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error((err as { error?: string }).error ?? `API error ${res.status}`);
+  }
+  // 204 No Content (DELETE) — pas de body à parser
+  if (res.status === 204 || res.headers.get("content-length") === "0") {
+    return undefined as unknown as T;
+  }
   return res.json();
 }
 
-// ─── PRODUCTS ────────────────────────────────────────────────────
-export const productsApi = {
-  list: (params?: Record<string, string>) => {
-    const qs = params ? "?" + new URLSearchParams(params).toString() : "";
-    return request(`/products${qs}`);
-  },
-  get: (slug: string) => request(`/products/${slug}`),
-  flashSales: () => request("/flash-sales"),
-  search: (q: string) => request(`/search?q=${encodeURIComponent(q)}`),
+function authHeader(token: string) {
+  return { Authorization: `Bearer ${token}` };
+}
+
+export const bannersApi = {
+  list: () => request<{ data: unknown[] }>("/banners"),
 };
 
-// ─── CART ────────────────────────────────────────────────────────
+export const categoriesApi = {
+  list: () => request<{ data: unknown[] }>("/categories"),
+  get: (slug: string) => request<unknown>(`/categories/${slug}`),
+};
+
+export const productsApi = {
+  list: (params?: Record<string, string | number>) => {
+    const qs = params
+      ? "?" +
+        new URLSearchParams(
+          Object.entries(params).map(([k, v]) => [k, String(v)])
+        ).toString()
+      : "";
+    return request<{ data: unknown[]; meta: unknown }>(`/products${qs}`);
+  },
+  get: (slug: string) => request<unknown>(`/products/${slug}`),
+  flashSales: () => request<{ data: unknown[] }>("/products/flash-sales"),
+};
+
 export const cartApi = {
   get: (token: string) =>
-    request("/cart", { headers: { Authorization: `Bearer ${token}` } }),
-  add: (token: string, productId: string, qty: number) =>
-    request("/cart/add", {
+    request<unknown>("/cart", { headers: authHeader(token) }),
+  add: (token: string, productId: string, quantity: number) =>
+    request<unknown>("/cart/items", {
       method: "POST",
-      body: JSON.stringify({ productId, qty }),
-      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ productId, quantity }),
+      headers: authHeader(token),
     }),
-  remove: (token: string, itemId: string) =>
-    request(`/cart/${itemId}`, {
+  update: (token: string, productId: string, quantity: number) =>
+    request<unknown>(`/cart/items/${productId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ quantity }),
+      headers: authHeader(token),
+    }),
+  remove: (token: string, productId: string) =>
+    request<unknown>(`/cart/items/${productId}`, {
       method: "DELETE",
-      headers: { Authorization: `Bearer ${token}` },
+      headers: authHeader(token),
     }),
+  clear: (token: string) =>
+    request<unknown>("/cart", { method: "DELETE", headers: authHeader(token) }),
 };
 
-// ─── AUTH ────────────────────────────────────────────────────────
+interface AuthResponse { user: { id: string; name: string; email: string; phone?: string; role: string }; accessToken: string; refreshToken: string; }
+
 export const authApi = {
   login: (email: string, password: string) =>
-    request("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
-  register: (data: { name: string; email: string; password: string; phone?: string }) =>
-    request("/auth/register", { method: "POST", body: JSON.stringify(data) }),
-  me: (token: string) =>
-    request("/users/me", { headers: { Authorization: `Bearer ${token}` } }),
-};
-
-// ─── ORDERS ─────────────────────────────────────────────────────
-export const ordersApi = {
-  create: (token: string, data: unknown) =>
-    request("/orders", { method: "POST", body: JSON.stringify(data), headers: { Authorization: `Bearer ${token}` } }),
-  get: (token: string, id: string) =>
-    request(`/orders/${id}`, { headers: { Authorization: `Bearer ${token}` } }),
-  list: (token: string) =>
-    request("/orders", { headers: { Authorization: `Bearer ${token}` } }),
-  tracking: (token: string, id: string) =>
-    request(`/orders/${id}/tracking`, { headers: { Authorization: `Bearer ${token}` } }),
-};
-
-// ─── COUPONS ─────────────────────────────────────────────────────
-export const couponsApi = {
-  validate: (code: string, cartTotal: number) =>
-    request("/coupons/validate", {
+    request<AuthResponse>("/auth/login", {
       method: "POST",
-      body: JSON.stringify({ code, cartTotal }),
+      body: JSON.stringify({ email, password }),
+    }),
+  register: (data: {
+    name: string;
+    email: string;
+    password: string;
+    phone?: string;
+  }) =>
+    request<AuthResponse>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  me: (token: string) =>
+    request<unknown>("/auth/me", { headers: authHeader(token) }),
+  logout: (token: string) =>
+    request<unknown>("/auth/logout", {
+      method: "POST",
+      headers: authHeader(token),
+    }),
+  refresh: (refreshToken: string) =>
+    request<unknown>("/auth/refresh", {
+      method: "POST",
+      body: JSON.stringify({ refreshToken }),
     }),
 };
 
+export const ordersApi = {
+  list: (token: string, page = 1) =>
+    request<{ data: unknown[]; meta: unknown }>(`/orders?page=${page}`, {
+      headers: authHeader(token),
+    }),
+  get: (token: string, id: string) =>
+    request<unknown>(`/orders/${id}`, { headers: authHeader(token) }),
+  create: (
+    token: string,
+    data: {
+      addressId: string;
+      shippingMode: string;
+      couponCode?: string;
+      notes?: string;
+    }
+  ) =>
+    request<unknown>("/orders", {
+      method: "POST",
+      body: JSON.stringify(data),
+      headers: authHeader(token),
+    }),
+};
+
+export const usersApi = {
+  me: (token: string) =>
+    request<unknown>("/users/me", { headers: authHeader(token) }),
+  update: (token: string, data: unknown) =>
+    request<unknown>("/users/me", {
+      method: "PATCH",
+      body: JSON.stringify(data),
+      headers: authHeader(token),
+    }),
+  getAddresses: (token: string) =>
+    request<{ data: unknown[] }>("/users/addresses", {
+      headers: authHeader(token),
+    }),
+  createAddress: (token: string, data: unknown) =>
+    request<unknown>("/users/addresses", {
+      method: "POST",
+      body: JSON.stringify(data),
+      headers: authHeader(token),
+    }),
+  deleteAddress: (token: string, id: string) =>
+    request<unknown>(`/users/addresses/${id}`, {
+      method: "DELETE",
+      headers: authHeader(token),
+    }),
+};
+
+export const shippingApi = {
+  zones: () => request<{ data: unknown[] }>("/shipping/zones"),
+  estimate: (zone: string, mode: string, subtotal: number) =>
+    request<unknown>(
+      `/shipping/estimate?zone=${zone}&mode=${mode}&subtotal=${subtotal}`
+    ),
+};
+
+export const couponsApi = {
+  validate: (token: string, code: string, subtotal: number) =>
+    request<unknown>("/coupons/validate", {
+      method: "POST",
+      body: JSON.stringify({ code, subtotal }),
+      headers: authHeader(token),
+    }),
+};
+
+export const vendorsApi = {
+  register: (token: string, data: unknown) =>
+    request<unknown>("/vendors/register", {
+      method: "POST",
+      body: JSON.stringify(data),
+      headers: authHeader(token),
+    }),
+  me: (token: string) =>
+    request<unknown>("/vendors/me", { headers: authHeader(token) }),
+  stats: (token: string) =>
+    request<unknown>("/vendors/me/stats", { headers: authHeader(token) }),
+};
+
+export const reviewsApi = {
+  byProduct: (productId: string) =>
+    request<{ data: unknown[] }>(`/reviews/product/${productId}`),
+  create: (
+    token: string,
+    data: { productId: string; rating: number; comment: string }
+  ) =>
+    request<unknown>("/reviews", {
+      method: "POST",
+      body: JSON.stringify(data),
+      headers: authHeader(token),
+    }),
+};
+
+export const adminApi = {
+  stats: (token: string) =>
+    request<unknown>("/admin/stats", { headers: authHeader(token) }),
+  pendingProducts: (token: string) =>
+    request<{ data: unknown[] }>("/admin/products/pending", {
+      headers: authHeader(token),
+    }),
+  updateProductStatus: (
+    token: string,
+    id: string,
+    status: string,
+    reason?: string
+  ) =>
+    request<unknown>(`/admin/products/${id}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status, reason }),
+      headers: authHeader(token),
+    }),
+  getUsers: (token: string, page = 1) =>
+    request<{ data: unknown[]; meta: unknown }>(`/admin/users?page=${page}`, {
+      headers: authHeader(token),
+    }),
+  toggleUser: (token: string, id: string) =>
+    request<unknown>(`/admin/users/${id}/toggle`, {
+      method: "PATCH",
+      headers: authHeader(token),
+    }),
+  getVendors: (token: string) =>
+    request<{ data: unknown[] }>("/admin/vendors", {
+      headers: authHeader(token),
+    }),
+  updateVendorStatus: (token: string, id: string, status: string) =>
+    request<unknown>(`/admin/vendors/${id}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+      headers: authHeader(token),
+    }),
+
+  // Categories
+  getCategories: () =>
+    request<{ data: unknown[] }>("/categories"),
+  createCategory: (token: string, data: { name: string; slug: string; icon: string }) =>
+    request<unknown>("/categories", {
+      method: "POST",
+      body: JSON.stringify(data),
+      headers: authHeader(token),
+    }),
+  updateCategory: (token: string, id: string, data: { name: string; slug: string; icon: string }) =>
+    request<unknown>(`/categories/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+      headers: authHeader(token),
+    }),
+  deleteCategory: (token: string, id: string) =>
+    request<unknown>(`/categories/${id}`, {
+      method: "DELETE",
+      headers: authHeader(token),
+    }),
+
+  // Sous-catégories
+  getAllSubcategories: (token: string) =>
+    request<{ data: unknown[] }>("/admin/subcategories", {
+      headers: authHeader(token),
+    }),
+  getSubcategories: (token: string, parentId: string) =>
+    request<{ data: unknown[] }>(`/admin/categories/${parentId}/subcategories`, {
+      headers: authHeader(token),
+    }),
+  createSubcategory: (token: string, parentId: string, data: { name: string; slug: string; icon: string }) =>
+    request<unknown>(`/categories/${parentId}/subcategories`, {
+      method: "POST",
+      body: JSON.stringify(data),
+      headers: authHeader(token),
+    }),
+  updateSubcategory: (token: string, id: string, data: { name: string; slug: string; icon: string }) =>
+    request<unknown>(`/categories/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+      headers: authHeader(token),
+    }),
+  deleteSubcategory: (token: string, id: string) =>
+    request<unknown>(`/categories/${id}`, {
+      method: "DELETE",
+      headers: authHeader(token),
+    }),
+
+  // Bannieres
+  getBanners: (token: string) =>
+    request<{ data: unknown[] }>("/banners/all", { headers: authHeader(token) }),
+  createBanner: (token: string, data: unknown) =>
+    request<unknown>("/banners", {
+      method: "POST",
+      body: JSON.stringify(data),
+      headers: authHeader(token),
+    }),
+  updateBanner: (token: string, id: string, data: unknown) =>
+    request<unknown>(`/banners/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+      headers: authHeader(token),
+    }),
+  deleteBanner: (token: string, id: string) =>
+    request<unknown>(`/banners/${id}`, {
+      method: "DELETE",
+      headers: authHeader(token),
+    }),
+
+  // Commandes admin
+  getOrders: (token: string, page = 1, limit = 20, extraParams = "") =>
+    request<{ data: unknown[]; meta: unknown }>(
+      `/admin/orders?page=${page}&limit=${limit}${extraParams}`,
+      { headers: authHeader(token) }
+    ),
+  updateOrderStatus: (token: string, id: string, status: string) =>
+    request<unknown>(`/admin/orders/${id}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+      headers: authHeader(token),
+    }),
+
+  // Newsletter
+  getNewsletterSubscribers: (token: string, page = 1, limit = 20) =>
+    request<{ data: unknown[]; meta: unknown }>(
+      `/admin/newsletter?page=${page}&limit=${limit}`,
+      { headers: authHeader(token) }
+    ),
+
+  // Zones de livraison
+  getShippingZones: (token: string) =>
+    request<{ data: unknown[] }>("/admin/shipping", { headers: authHeader(token) }),
+  createShippingZone: (token: string, data: unknown) =>
+    request<unknown>("/admin/shipping", {
+      method: "POST",
+      body: JSON.stringify(data),
+      headers: authHeader(token),
+    }),
+  updateShippingZone: (token: string, id: string, data: unknown) =>
+    request<unknown>(`/admin/shipping/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+      headers: authHeader(token),
+    }),
+  deleteShippingZone: (token: string, id: string) =>
+    request<unknown>(`/admin/shipping/${id}`, {
+      method: "DELETE",
+      headers: authHeader(token),
+    }),
+};
+
+export const contactApi = {
+  send: (data: { nom: string; email: string; sujet: string; message: string }) =>
+    request<{ message: string }>("/contact", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+};
+
+export const newsletterApi = {
+  subscribe: (email: string) =>
+    request<{ message: string }>("/newsletter/subscribe", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
+};
+
+export async function uploadFile(token: string, file: File): Promise<{ url: string }> {
+  const formData = new FormData();
+  formData.append("file", file);
+  const base = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
+  const res = await fetch(`${base}/upload`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: formData,
+    // Pas de Content-Type — laisse le browser definir le boundary multipart
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error((err as { error?: string }).error ?? "Erreur upload");
+  }
+  return res.json();
+}

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -53,7 +53,7 @@ export default function ConfirmationPage() {
           Commande confirmée !
         </h1>
         <p className="text-gray-500 font-sans text-sm">
-          Merci pour votre commande sur Ofonanci CI
+          Merci pour votre commande sur Le Super Prix
         </p>
       </div>
 
@@ -69,7 +69,7 @@ export default function ConfirmationPage() {
           <button
             onClick={handleCopy}
             aria-label="Copier le numéro de commande"
-            className="text-gray-400 hover:text-brand-orange transition-colors"
+            className="text-gray-400 hover:text-brand-navy transition-colors"
           >
             {copied ? (
               <Check size={16} className="text-brand-cash" />
@@ -114,8 +114,8 @@ export default function ConfirmationPage() {
       {/* Delivery info */}
       <div className="bg-white border border-gray-100 rounded-xl p-4 w-full space-y-3">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-orange-100 flex items-center justify-center flex-shrink-0">
-            <Truck size={18} className="text-brand-orange" />
+          <div className="w-9 h-9 rounded-full bg-brand-navy/10 flex items-center justify-center flex-shrink-0">
+            <Truck size={18} className="text-brand-navy" />
           </div>
           <div>
             <p className="text-sm font-semibold text-gray-800 font-sans">
@@ -155,3 +155,4 @@ export default function ConfirmationPage() {
     </div>
   );
 }
+

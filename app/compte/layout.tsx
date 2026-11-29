@@ -9,8 +9,9 @@ import {
   MapPin,
   Heart,
   LogOut,
-  User,
-} from "lucide-react";
+  Star,
+  MessageSquare,
+} from "@/lib/icons";
 import { useAuthStore } from "@/store/auth";
 import { cn } from "@/lib/utils";
 
@@ -19,6 +20,8 @@ const NAV_ITEMS = [
   { href: "/compte/commandes", label: "Mes commandes", icon: Package, exact: false },
   { href: "/compte/adresses", label: "Mes adresses", icon: MapPin, exact: false },
   { href: "/compte/favoris", label: "Mes favoris", icon: Heart, exact: false },
+  { href: "/compte/avis", label: "Mes avis", icon: Star, exact: false },
+  { href: "/compte/sav", label: "SAV", icon: MessageSquare, exact: false },
 ] as const;
 
 export default function CompteLayout({ children }: { children: React.ReactNode }) {

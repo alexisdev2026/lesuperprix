@@ -11,7 +11,7 @@ import {
   Package,
   Tag,
   ChevronRight,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useCartStore } from "@/store/cart";
 import { formatFCFA } from "@/lib/utils";
 import Button from "@/components/ui/Button";
@@ -118,11 +118,11 @@ export default function PanierPage() {
                 </div>
 
                 {/* Qty + delete */}
-                <div className="flex flex-col items-end gap-3 flex-shrink-0">
+                <div className="flex flex-col items-end gap-2 flex-shrink-0">
                   <button
                     onClick={() => removeItem(product.id)}
                     aria-label={`Supprimer ${product.name}`}
-                    className="text-gray-300 hover:text-red-500 transition-colors"
+                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-gray-300 hover:text-red-500 hover:bg-red-50 transition-colors"
                   >
                     <Trash2 size={16} />
                   </button>
@@ -131,9 +131,9 @@ export default function PanierPage() {
                     <button
                       onClick={() => updateQuantity(product.id, quantity - 1)}
                       aria-label="Diminuer la quantite"
-                      className="w-7 h-7 flex items-center justify-center hover:bg-gray-100 transition-colors text-gray-600"
+                      className="w-10 h-10 flex items-center justify-center hover:bg-gray-100 transition-colors text-gray-600"
                     >
-                      <Minus size={12} />
+                      <Minus size={14} />
                     </button>
                     <span className="w-8 text-center text-sm font-bold font-display">
                       {quantity}
@@ -142,13 +142,13 @@ export default function PanierPage() {
                       onClick={() => updateQuantity(product.id, quantity + 1)}
                       aria-label="Augmenter la quantite"
                       disabled={quantity >= product.stock}
-                      className="w-7 h-7 flex items-center justify-center hover:bg-gray-100 transition-colors text-gray-600 disabled:opacity-30 disabled:cursor-not-allowed"
+                      className="w-10 h-10 flex items-center justify-center hover:bg-gray-100 transition-colors text-gray-600 disabled:opacity-30 disabled:cursor-not-allowed"
                     >
-                      <Plus size={12} />
+                      <Plus size={14} />
                     </button>
                   </div>
 
-                  <p className="text-xs text-gray-400 font-sans">
+                  <p className="text-xs text-gray-400 font-sans whitespace-nowrap">
                     Total : {formatFCFA(product.price * quantity)}
                   </p>
                 </div>

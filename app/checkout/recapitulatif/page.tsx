@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -52,7 +52,7 @@ function OrderStepHeader({ step }: { step: number }) {
             <div
               className={
                 s.num === step
-                  ? "w-7 h-7 rounded-full bg-brand-orange text-white text-xs font-bold flex items-center justify-center"
+                  ? "w-7 h-7 rounded-full bg-brand-navy text-white text-xs font-bold flex items-center justify-center"
                   : s.num < step
                   ? "w-7 h-7 rounded-full bg-brand-cash text-white text-xs font-bold flex items-center justify-center"
                   : "w-7 h-7 rounded-full bg-gray-200 text-gray-400 text-xs font-bold flex items-center justify-center"
@@ -63,7 +63,7 @@ function OrderStepHeader({ step }: { step: number }) {
             <span
               className={
                 s.num === step
-                  ? "text-xs font-bold text-brand-orange hidden sm:block"
+                  ? "text-xs font-bold text-brand-navy hidden sm:block"
                   : s.num < step
                   ? "text-xs font-semibold text-brand-cash hidden sm:block"
                   : "text-xs text-gray-400 hidden sm:block"
@@ -169,14 +169,14 @@ export default function CheckoutRecapPage() {
             <div className="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <MapPin size={16} className="text-brand-orange" />
+                  <MapPin size={16} className="text-brand-navy" />
                   <h2 className="font-display font-bold text-sm text-gray-900">
                     Adresse de livraison
                   </h2>
                 </div>
                 <button
                   onClick={() => router.push("/checkout")}
-                  className="text-xs text-brand-orange font-semibold font-sans hover:underline"
+                  className="text-xs text-brand-navy font-semibold font-sans hover:underline"
                 >
                   Modifier
                 </button>
@@ -199,14 +199,14 @@ export default function CheckoutRecapPage() {
             <div className="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <Truck size={16} className="text-brand-orange" />
+                  <Truck size={16} className="text-brand-navy" />
                   <h2 className="font-display font-bold text-sm text-gray-900">
                     Mode de livraison
                   </h2>
                 </div>
                 <button
                   onClick={() => router.push("/checkout/livraison")}
-                  className="text-xs text-brand-orange font-semibold font-sans hover:underline"
+                  className="text-xs text-brand-navy font-semibold font-sans hover:underline"
                 >
                   Modifier
                 </button>
@@ -377,3 +377,4 @@ export default function CheckoutRecapPage() {
     </div>
   );
 }
+

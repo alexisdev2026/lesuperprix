@@ -1,52 +1,79 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { useState, useEffect } from "react";
+import { HiPhone } from "react-icons/hi2";
+import { FaFacebook, FaXTwitter, FaInstagram, FaWhatsapp, FaYoutube } from "react-icons/fa6";
 
-const CITIES = ["Abidjan", "Bouaké", "Yamoussoukro", "San-Pédro"];
+const SOCIAL = [
+  { label: "Facebook",   href: "#", Icon: FaFacebook  },
+  { label: "Twitter / X",href: "#", Icon: FaXTwitter  },
+  { label: "Instagram",  href: "#", Icon: FaInstagram },
+  { label: "WhatsApp",   href: "#", Icon: FaWhatsapp  },
+  { label: "YouTube",    href: "#", Icon: FaYoutube   },
+];
+
+const FALLBACK_MESSAGES = [
+  "Livraison express Abidjan 24h — Grand Bassam & environs 48h",
+  "Commandez maintenant, payez quand le livreur arrive",
+  "Retour gratuit sous 7 jours — sans condition",
+  "+10 000 clients satisfaits en Côte d'Ivoire",
+  "Inscrivez-vous et obtenez 10% sur votre première commande",
+];
 
 export default function Topbar() {
-  const [city, setCity] = useState("Abidjan");
-  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState<string[]>(FALLBACK_MESSAGES);
+
+  useEffect(() => {
+    const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
+    fetch(`${API}/banners?type=TICKER`)
+      .then((r) => r.ok ? r.json() : null)
+      .then((json) => {
+        const items = json?.data ?? [];
+        if (items.length > 0) {
+          setMessages(items.map((b: { title: string }) => b.title));
+        }
+      })
+      .catch(() => {/* garde les fallbacks */});
+  }, []);
+
+  const repeated = [...messages, ...messages];
 
   return (
-    <div className="bg-brand-navy text-white h-8 flex items-center px-4 md:px-6 text-xs">
-      <div className="flex items-center gap-4 flex-1">
-        <span>📦 Livraison 24-48h à Abidjan</span>
-        <span className="hidden sm:inline">💵 Cash à la livraison</span>
-      </div>
-      <div className="flex items-center gap-4">
+    <div className="bg-brand-navy text-white">
+      <div className="max-w-[1400px] mx-auto px-4 md:px-8 h-9 flex items-center justify-between gap-4 text-xs font-sans overflow-hidden">
+
+        {/* Left — contact */}
         <a
-          href="/vendeur/inscription"
-          className="hidden md:inline hover:text-orange-300 transition-colors"
+          href="tel:+2250102030405"
+          className="hidden sm:flex items-center gap-1.5 text-white/80 hover:text-white transition-colors flex-shrink-0"
         >
-          Devenir vendeur
+          <HiPhone size={13} />
+          <span>Appelez-nous : +225 01 02 03 04</span>
         </a>
 
-        {/* City selector */}
-        <div className="relative">
-          <button
-            onClick={() => setOpen((v) => !v)}
-            aria-label="Choisir votre ville"
-            className="flex items-center gap-1 hover:text-orange-300 transition-colors"
-          >
-            <span>{city}</span>
-            <ChevronDown size={12} />
-          </button>
-          {open && (
-            <div className="absolute right-0 top-full mt-1 bg-white text-gray-800 rounded shadow-lg z-50 min-w-[130px]">
-              {CITIES.map((c) => (
-                <button
-                  key={c}
-                  onClick={() => { setCity(c); setOpen(false); }}
-                  className="block w-full text-left px-3 py-1.5 text-xs hover:bg-orange-50 hover:text-brand-orange transition-colors"
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
-          )}
+        {/* Center — ticker animé */}
+        <div className="flex-1 overflow-hidden min-w-0 mx-2">
+          <div className="animate-marquee whitespace-nowrap inline-flex gap-16">
+            {repeated.map((msg, i) => (
+              <span key={i} className="text-white/85 font-semibold">{msg}</span>
+            ))}
+          </div>
         </div>
+
+        {/* Right — social icons */}
+        <div className="hidden sm:flex items-center gap-1.5 flex-shrink-0">
+          {SOCIAL.map(({ label, href, Icon }) => (
+            <a
+              key={label}
+              href={href}
+              aria-label={label}
+              className="w-6 h-6 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center transition-colors text-white"
+            >
+              <Icon size={12} />
+            </a>
+          ))}
+        </div>
+
       </div>
     </div>
   );

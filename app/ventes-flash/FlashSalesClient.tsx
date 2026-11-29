@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { Zap } from "lucide-react";
+import { Zap } from "@/lib/icons";
 import { Product } from "@/types";
 import ProductCard from "@/components/product/ProductCard";
 import { ProductCardSkeleton } from "@/components/ui/Skeleton";
@@ -33,7 +33,7 @@ function pad(n: number) {
 function TimeBlock({ value, label }: { value: number; label: string }) {
   return (
     <div className="flex flex-col items-center gap-1">
-      <div className="bg-gray-900 text-white font-display font-bold text-2xl md:text-3xl w-16 md:w-20 h-16 md:h-20 rounded-lg flex items-center justify-center shadow-inner">
+      <div className="bg-gray-900 text-white font-display font-bold text-xl md:text-2xl lg:text-3xl w-12 md:w-16 lg:w-20 h-12 md:h-16 lg:h-20 rounded-lg flex items-center justify-center shadow-inner">
         {pad(value)}
       </div>
       <span className="text-xs text-gray-500 font-sans uppercase tracking-wide">
@@ -92,10 +92,13 @@ export default function FlashSalesClient({ products }: FlashSalesClientProps) {
   }, [nearestEndsAt]);
 
   // Sort by discount descending
-  const sorted = useMemo(
-    () => [...products].sort((a, b) => (b.discount ?? 0) - (a.discount ?? 0)),
-    [products]
-  );
+  const sorted = useMemo(() => {
+    const discountOf = (p: Product) =>
+      p.originalPrice && p.originalPrice > p.price
+        ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100)
+        : 0;
+    return [...products].sort((a, b) => discountOf(b) - discountOf(a));
+  }, [products]);
 
   const isExpired =
     mounted && timeLeft.hours === 0 && timeLeft.minutes === 0 && timeLeft.seconds === 0;
@@ -103,34 +106,36 @@ export default function FlashSalesClient({ products }: FlashSalesClientProps) {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero bandeau */}
-      <section className="bg-gradient-to-r from-brand-orange to-red-600 text-white">
-        <div className="max-w-7xl mx-auto px-4 py-10 md:py-14 text-center">
+      <section className="bg-gradient-to-r from-brand-dark to-brand-navy text-white">
+        <div className="max-w-7xl mx-auto px-4 py-6 md:py-10 lg:py-14 text-center">
           <div className="flex items-center justify-center gap-2 mb-3">
-            <Zap size={32} className="fill-yellow-300 text-yellow-300" />
-            <h1 className="font-display font-extrabold text-3xl md:text-5xl tracking-tight">
+            <Zap size={22} className="fill-yellow-300 text-yellow-300 md:w-8 md:h-8" />
+            <h1 className="font-display font-extrabold text-xl sm:text-2xl md:text-4xl lg:text-5xl tracking-tight">
               Ventes Flash
             </h1>
-            <Zap size={32} className="fill-yellow-300 text-yellow-300" />
+            <Zap size={22} className="fill-yellow-300 text-yellow-300 md:w-8 md:h-8" />
           </div>
-          <p className="font-sans text-base md:text-lg text-orange-100 mb-8">
-            Offres limitees — jusqu'a -40% sur une selection de produits
+          <p className="font-sans text-sm md:text-lg text-white/70 mb-6 md:mb-8 px-2 flex items-center justify-center gap-2">
+            <Zap size={15} className="fill-amber-300 text-amber-300 flex-shrink-0" />
+            Offres limitées — jusqu&apos;à -50% sur une sélection de produits
+            <Zap size={15} className="fill-amber-300 text-amber-300 flex-shrink-0" />
           </p>
 
           {/* Countdown */}
           {nearestEndsAt && !isExpired ? (
             <>
-              <p className="text-sm text-orange-200 font-sans mb-4 uppercase tracking-widest">
+              <p className="text-sm text-amber-200 font-sans mb-4 uppercase tracking-widest">
                 Fin de la vente dans
               </p>
-              <div className="flex items-center justify-center gap-3 md:gap-5">
+              <div className="flex items-center justify-center gap-2 md:gap-5">
                 {mounted ? (
                   <>
                     <TimeBlock value={timeLeft.hours} label="Heures" />
-                    <span className="text-3xl font-display font-bold text-orange-200 self-start mt-4">
+                    <span className="text-2xl md:text-3xl font-display font-bold text-amber-200 self-start mt-3 md:mt-4">
                       :
                     </span>
                     <TimeBlock value={timeLeft.minutes} label="Minutes" />
-                    <span className="text-3xl font-display font-bold text-orange-200 self-start mt-4">
+                    <span className="text-2xl md:text-3xl font-display font-bold text-amber-200 self-start mt-3 md:mt-4">
                       :
                     </span>
                     <TimeBlock value={timeLeft.seconds} label="Secondes" />
@@ -138,11 +143,11 @@ export default function FlashSalesClient({ products }: FlashSalesClientProps) {
                 ) : (
                   /* SSR placeholder — 3 skeleton blocks */
                   <>
-                    <div className="w-16 md:w-20 h-16 md:h-20 rounded-lg bg-gray-800 animate-pulse" />
-                    <span className="text-3xl font-display font-bold text-orange-200 self-start mt-4">:</span>
-                    <div className="w-16 md:w-20 h-16 md:h-20 rounded-lg bg-gray-800 animate-pulse" />
-                    <span className="text-3xl font-display font-bold text-orange-200 self-start mt-4">:</span>
-                    <div className="w-16 md:w-20 h-16 md:h-20 rounded-lg bg-gray-800 animate-pulse" />
+                    <div className="w-12 md:w-16 lg:w-20 h-12 md:h-16 lg:h-20 rounded-lg bg-gray-800 animate-pulse" />
+                    <span className="text-2xl md:text-3xl font-display font-bold text-amber-200 self-start mt-3 md:mt-4">:</span>
+                    <div className="w-12 md:w-16 lg:w-20 h-12 md:h-16 lg:h-20 rounded-lg bg-gray-800 animate-pulse" />
+                    <span className="text-2xl md:text-3xl font-display font-bold text-amber-200 self-start mt-3 md:mt-4">:</span>
+                    <div className="w-12 md:w-16 lg:w-20 h-12 md:h-16 lg:h-20 rounded-lg bg-gray-800 animate-pulse" />
                   </>
                 )}
               </div>

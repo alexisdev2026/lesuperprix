@@ -5,11 +5,10 @@ export interface Product {
   slug: string;
   price: number;
   originalPrice?: number;
-  discount?: number;
   badge?: "SALE" | "NEW" | "TOP";
-  category: string;
+  category: Category;
   brand: string;
-  rating: number;
+  avgRating: number;
   reviewCount: number;
   soldCount: number;
   stock: number;
@@ -18,6 +17,8 @@ export interface Product {
   specs?: Record<string, string>;
   isFlashSale?: boolean;
   flashSaleEndsAt?: string;
+  reviews?: Review[];
+  vendor?: { id: string; shopName: string; city: string } | null;
   createdAt: string;
 }
 
@@ -26,7 +27,7 @@ export interface Category {
   name: string;
   slug: string;
   icon: string;
-  parentId?: string;
+  parentId?: string | null;
   children?: Category[];
   productCount?: number;
 }
@@ -105,21 +106,26 @@ export type PaymentMethod = "CASH";
 
 export interface Banner {
   id: string;
-  type: "HERO" | "MINI" | "STRIP";
+  type: "HERO" | "MINI" | "STRIP" | "PROMO" | "SIDEBAR" | "FLASH";
   bg: string;
   title: string;
   subtitle?: string;
   ctaLabel?: string;
   link: string;
   emoji?: string;
+  imageUrl?: string;
+  active?: boolean;
+  order?: number;
 }
 
 export interface Review {
   id: string;
   userId: string;
-  userName: string;
+  user: { name: string };
   rating: number;
   comment: string;
+  reply?: string | null;
+  helpful?: number;
   createdAt: string;
   verified: boolean;
 }

@@ -5,7 +5,9 @@ import { User } from "@/types";
 interface AuthStore {
   user: User | null;
   token: string | null;
-  setUser: (user: User, token: string) => void;
+  refreshToken: string | null;
+  setUser: (user: User, accessToken: string, refreshToken?: string) => void;
+  setToken: (accessToken: string, refreshToken?: string) => void;
   logout: () => void;
   isAuthenticated: () => boolean;
 }
@@ -15,10 +17,22 @@ export const useAuthStore = create<AuthStore>()(
     (set, get) => ({
       user: null,
       token: null,
+      refreshToken: null,
 
-      setUser: (user, token) => set({ user, token }),
+      setUser: (user, accessToken, refreshToken) =>
+        set((s) => ({
+          user,
+          token: accessToken,
+          refreshToken: refreshToken ?? s.refreshToken,
+        })),
 
-      logout: () => set({ user: null, token: null }),
+      setToken: (accessToken, refreshToken) =>
+        set((s) => ({
+          token: accessToken,
+          refreshToken: refreshToken ?? s.refreshToken,
+        })),
+
+      logout: () => set({ user: null, token: null, refreshToken: null }),
 
       isAuthenticated: () => !!get().token && !!get().user,
     }),

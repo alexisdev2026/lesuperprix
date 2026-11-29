@@ -1,0 +1,232 @@
+import { Product } from "@/types";
+import { CATEGORIES } from "@/lib/mock-data";
+
+const ELECTRONIQUE = CATEGORIES.find((c) => c.slug === "electronique")!;
+
+export const VENDOR_STATS = {
+  gmv: 1_250_000,
+  gmvGrowth: 12.5,
+  orders: 47,
+  ordersGrowth: 8.3,
+  products: 12,
+  pendingOrders: 5,
+  rating: 4.3,
+  commission: 8,
+  revenue: 1_150_000,
+};
+
+export const VENDOR_DAILY_SALES: { day: string; label: string; amount: number }[] = [
+  { day: "lun", label: "Lundi", amount: 145000 },
+  { day: "mar", label: "Mardi", amount: 98000 },
+  { day: "mer", label: "Mercredi", amount: 210000 },
+  { day: "jeu", label: "Jeudi", amount: 175000 },
+  { day: "ven", label: "Vendredi", amount: 320000 },
+  { day: "sam", label: "Samedi", amount: 280000 },
+  { day: "dim", label: "Dimanche", amount: 110000 },
+];
+
+export const VENDOR_PRODUCTS: Product[] = [
+  {
+    id: "v1",
+    name: "Casque Bluetooth JBL Tune 520BT",
+    slug: "casque-bluetooth-jbl-tune-520bt",
+    price: 28500,
+    originalPrice: 35000,
+    badge: "SALE",
+    category: ELECTRONIQUE,
+    brand: "JBL",
+    avgRating: 4.6,
+    reviewCount: 34,
+    soldCount: 87,
+    stock: 14,
+    images: ["/placeholder-headphone.jpg"],
+    description: "Casque supra-auriculaire sans fil, autonomie 57h, pliable, coloris disponibles.",
+    specs: {
+      Connectivite: "Bluetooth 5.3",
+      Autonomie: "57 heures",
+      Recharge: "USB-C",
+      Poids: "213 g",
+    },
+    createdAt: new Date("2026-04-01").toISOString(),
+  },
+  {
+    id: "v2",
+    name: "Batterie Externe Anker 20000 mAh",
+    slug: "batterie-externe-anker-20000",
+    price: 18500,
+    badge: "TOP",
+    category: ELECTRONIQUE,
+    brand: "Anker",
+    avgRating: 4.8,
+    reviewCount: 62,
+    soldCount: 213,
+    stock: 22,
+    images: ["/placeholder-powerbank.jpg"],
+    description: "Batterie portable 20000 mAh, double port USB, charge rapide 18W.",
+    specs: {
+      Capacite: "20000 mAh",
+      Sorties: "2x USB-A + USB-C",
+      "Charge rapide": "18W",
+    },
+    createdAt: new Date("2026-03-15").toISOString(),
+  },
+  {
+    id: "v3",
+    name: "Montre Connectee Xiaomi Band 8",
+    slug: "montre-connectee-xiaomi-band-8",
+    price: 24000,
+    originalPrice: 30000,
+    badge: "SALE",
+    category: ELECTRONIQUE,
+    brand: "Xiaomi",
+    avgRating: 4.4,
+    reviewCount: 48,
+    soldCount: 156,
+    stock: 2,
+    images: ["/placeholder-smartwatch.jpg"],
+    description: "Bracelet connecte avec capteur cardiaque, SpO2, GPS, 16 jours d'autonomie.",
+    specs: {
+      Ecran: "AMOLED 1.62\"",
+      Autonomie: "16 jours",
+      Etancheite: "5 ATM",
+    },
+    createdAt: new Date("2026-04-10").toISOString(),
+  },
+  {
+    id: "v4",
+    name: "Chargeur USB-C 65W GaN",
+    slug: "chargeur-usb-c-65w-gan",
+    price: 8500,
+    badge: "NEW",
+    category: ELECTRONIQUE,
+    brand: "Baseus",
+    avgRating: 4.5,
+    reviewCount: 19,
+    soldCount: 44,
+    stock: 38,
+    images: ["/placeholder-charger.jpg"],
+    description: "Chargeur compact GaN 65W, compatible MacBook, iPad, Android.",
+    specs: {
+      Puissance: "65W max",
+      Ports: "2x USB-C + 1x USB-A",
+      Technologie: "GaN",
+    },
+    createdAt: new Date("2026-05-01").toISOString(),
+  },
+  {
+    id: "v5",
+    name: "Ecouteurs Sans Fil TWS Pro",
+    slug: "ecouteurs-sans-fil-tws-pro",
+    price: 12000,
+    originalPrice: 16000,
+    badge: "SALE",
+    category: ELECTRONIQUE,
+    brand: "Oraimo",
+    avgRating: 4.1,
+    reviewCount: 77,
+    soldCount: 302,
+    stock: 0,
+    images: ["/placeholder-earbuds.jpg"],
+    description: "Ecouteurs TWS, reduction de bruit active, 30h d'autonomie totale.",
+    specs: {
+      Autonomie: "8h (ecouteurs) + 22h (boitier)",
+      ANC: "Oui",
+      Bluetooth: "5.2",
+    },
+    createdAt: new Date("2026-02-20").toISOString(),
+  },
+];
+
+export interface VendorOrder {
+  id: string;
+  date: string;
+  customer: string;
+  phone: string;
+  items: string[];
+  total: number;
+  status: string;
+  address: string;
+}
+
+export const VENDOR_ORDERS: VendorOrder[] = [
+  {
+    id: "ORD-2026-001",
+    date: "2026-05-27T08:30:00Z",
+    customer: "Kouassi Jean-Baptiste",
+    phone: "+225 07 12 34 56",
+    items: ["Casque JBL Tune 520BT x1", "Chargeur 65W x2"],
+    total: 45500,
+    status: "PENDING_CASH",
+    address: "Cocody Riviera 2, Abidjan",
+  },
+  {
+    id: "ORD-2026-002",
+    date: "2026-05-27T07:15:00Z",
+    customer: "Adjo Marie-Claire",
+    phone: "+225 05 98 76 54",
+    items: ["Batterie Anker 20000 mAh x1"],
+    total: 18500,
+    status: "PENDING_CASH",
+    address: "Marcory Zone 4, Abidjan",
+  },
+  {
+    id: "ORD-2026-003",
+    date: "2026-05-26T14:20:00Z",
+    customer: "Kone Ibrahim",
+    phone: "+225 01 23 45 67",
+    items: ["Montre Xiaomi Band 8 x1"],
+    total: 24000,
+    status: "CONFIRMED",
+    address: "Yopougon Selmer, Abidjan",
+  },
+  {
+    id: "ORD-2026-004",
+    date: "2026-05-26T10:05:00Z",
+    customer: "Bamba Fatou",
+    phone: "+225 07 55 66 77",
+    items: ["Casque JBL x1", "Ecouteurs TWS x2"],
+    total: 52500,
+    status: "PROCESSING",
+    address: "Plateau Centre, Abidjan",
+  },
+  {
+    id: "ORD-2026-005",
+    date: "2026-05-25T16:40:00Z",
+    customer: "Yao Celestin",
+    phone: "+225 05 11 22 33",
+    items: ["Batterie Anker x2"],
+    total: 37000,
+    status: "SHIPPED",
+    address: "Bouake Centre, Bouake",
+  },
+  {
+    id: "ORD-2026-006",
+    date: "2026-05-25T09:30:00Z",
+    customer: "Diallo Aminata",
+    phone: "+225 07 44 55 66",
+    items: ["Chargeur USB-C 65W x3"],
+    total: 25500,
+    status: "DELIVERED",
+    address: "Treichville, Abidjan",
+  },
+  {
+    id: "ORD-2026-007",
+    date: "2026-05-24T12:00:00Z",
+    customer: "N'Goran Serge",
+    phone: "+225 01 77 88 99",
+    items: ["Montre Xiaomi Band 8 x2"],
+    total: 48000,
+    status: "PENDING_CASH",
+    address: "Adjame Marche, Abidjan",
+  },
+  {
+    id: "ORD-2026-008",
+    date: "2026-05-23T18:15:00Z",
+    customer: "Ouedraogo Paul",
+    phone: "+225 05 22 33 44",
+    items: ["Casque JBL x1", "Batterie Anker x1"],
+    total: 47000,
+    status: "DELIVERED",
+    address: "San-Pedro Centre, San-Pedro",
+  },
+];

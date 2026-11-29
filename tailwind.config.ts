@@ -10,10 +10,13 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          orange: "#F15A24",
-          navy: "#1A3A5C",
-          forest: "#1A4A1A",
-          cash: "#1B5E20",
+          orange:  "#F15A24",
+          navy:    "#1A3A5C",
+          forest:  "#1A4A1A",
+          cash:    "#1B5E20",
+          dark:    "#071628",
+          cream:   "#F8F6F0",
+          gold:    "#C9A227",
         },
       },
       fontFamily: {

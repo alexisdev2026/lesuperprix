@@ -76,7 +76,10 @@
       "Bash(cp /tmp/ofonanci-init/package-lock.json c:/wamp64/www/ofonanci/)",
       "Bash(cp /tmp/ofonanci-init/tsconfig.json c:/wamp64/www/ofonanci/)",
       "Bash(cp /tmp/ofonanci-init/next.config.mjs c:/wamp64/www/ofonanci/)",
-      "Bash(cp /tmp/ofonanci-init/postcss.config.mjs c:/wamp64/www/ofonanci/)"
+      "Bash(cp /tmp/ofonanci-init/postcss.config.mjs c:/wamp64/www/ofonanci/)",
+      "Bash(mkdir -p \"C:\\\\wamp64\\\\www\\\\ofonanci-api\\\\src\\\\config\" \"C:\\\\wamp64\\\\www\\\\ofonanci-api\\\\src\\\\utils\" \"C:\\\\wamp64\\\\www\\\\ofonanci-api\\\\src\\\\middleware\" \"C:\\\\wamp64\\\\www\\\\ofonanci-api\\\\src\\\\modules\\\\auth\" \"C:\\\\wamp64\\\\www\\\\ofonanci-api\\\\src\\\\modules\\\\categories\" \"C:\\\\wamp64\\\\www\\\\ofonanci-api\\\\src\\\\modules\\\\products\" \"C:\\\\wamp64\\\\www\\\\ofonanci-api\\\\src\\\\modules\\\\cart\" \"C:\\\\wamp64\\\\www\\\\ofonanci-api\\\\src\\\\modules\\\\orders\" \"C:\\\\wamp64\\\\www\\\\ofonanci-api\\\\src\\\\modules\\\\users\" \"C:\\\\wamp64\\\\www\\\\ofonanci-api\\\\src\\\\modules\\\\shipping\" \"C:\\\\wamp64\\\\www\\\\ofonanci-api\\\\src\\\\modules\\\\vendors\" \"C:\\\\wamp64\\\\www\\\\ofonanci-api\\\\src\\\\modules\\\\reviews\" \"C:\\\\wamp64\\\\www\\\\ofonanci-api\\\\src\\\\modules\\\\coupons\" \"C:\\\\wamp64\\\\www\\\\ofonanci-api\\\\src\\\\modules\\\\banners\" \"C:\\\\wamp64\\\\www\\\\ofonanci-api\\\\src\\\\modules\\\\admin\" \"C:\\\\wamp64\\\\www\\\\ofonanci-api\\\\prisma\")",
+      "Bash(dir \"C:\\\\wamp64\\\\www\\\\ofonanci-api\\\\src\" /s /b)",
+      "Bash(grep -v \"^$\")"
     ],
     "deny": [
       "Read(./.env)",
@@ -93,6 +96,10 @@
       "Bash(wget * | bash)",
       "Bash(npx prisma migrate reset)",
       "Bash(npx prisma db push --force-reset)"
+    ],
+    "additionalDirectories": [
+      "C:\\wamp64\\www\\ofonanci-api\\src",
+      "C:\\wamp64\\www\\ofonanci-api"
     ]
   },
   "model": "claude-sonnet-4-6"

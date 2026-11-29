@@ -2,14 +2,11 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { Heart, Package, ShoppingCart } from "lucide-react";
+import { HiHeart, HiShoppingCart, HiStar } from "react-icons/hi2";
 import { Product } from "@/types";
 import { useCartStore } from "@/store/cart";
 import { useWishlistStore } from "@/store/wishlist";
 import { formatFCFA, formatCountdown, cn } from "@/lib/utils";
-import Badge from "@/components/ui/Badge";
-import StarRating from "@/components/ui/StarRating";
 
 interface ProductCardProps {
   product: Product;
@@ -17,11 +14,15 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product, className }: ProductCardProps) {
-  const addItem = useCartStore((s) => s.addItem);
-  const toggle = useWishlistStore((s) => s.toggle);
-  const isWished = useWishlistStore((s) => s.has(product.id));
-  const [countdown, setCountdown] = useState<string>("");
-  const [imgError, setImgError] = useState(false);
+  const addItem     = useCartStore((s) => s.addItem);
+  const toggle      = useWishlistStore((s) => s.toggle);
+  const isWishedRaw = useWishlistStore((s) => s.has(product.id));
+  const [mounted,   setMounted]   = useState(false);
+  const [countdown, setCountdown] = useState("");
+  const [imgError,  setImgError]  = useState(false);
+
+  useEffect(() => { setMounted(true); }, []);
+  const isWished = mounted && isWishedRaw;
 
   useEffect(() => {
     if (!product.isFlashSale || !product.flashSaleEndsAt) return;
@@ -32,116 +33,157 @@ export default function ProductCard({ product, className }: ProductCardProps) {
   }, [product.isFlashSale, product.flashSaleEndsAt]);
 
   const hasDiscount = product.originalPrice && product.originalPrice > product.price;
-  const discountPct =
-    hasDiscount
-      ? Math.round(((product.originalPrice! - product.price) / product.originalPrice!) * 100)
-      : 0;
+  const discountPct = hasDiscount
+    ? Math.round(((product.originalPrice! - product.price) / product.originalPrice!) * 100)
+    : 0;
+  const isOutOfStock = product.stock === 0;
 
-  const badgeVariant = product.isFlashSale
-    ? "FLASH"
-    : product.badge ?? undefined;
+  const rating = product.avgRating ?? 0;
+  const roundedRating = Math.round(rating);
 
   return (
-    <div
-      className={cn(
-        "bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200 flex flex-col",
-        className
-      )}
-    >
-      {/* Image zone */}
-      <div className="relative">
-        <Link href={`/produit/${product.slug}`} aria-label={`Voir ${product.name}`}>
+    <div className={cn("group bg-white rounded-2xl overflow-hidden border border-gray-100 hover:shadow-lg transition-all duration-300 flex flex-col", className)}>
+
+      {/* ── Image ── */}
+      <div className="relative overflow-hidden bg-brand-cream">
+        <Link href={`/produit/${product.slug}`} aria-label={product.name}>
           {!imgError && product.images[0] ? (
-            <Image
+            <img
               src={product.images[0]}
               alt={product.name}
-              width={400}
-              height={300}
-              className="w-full h-48 object-cover"
+              className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500"
               onError={() => setImgError(true)}
             />
           ) : (
-            <div className="w-full h-48 bg-gray-100 flex items-center justify-center">
-              <Package size={48} className="text-gray-300" />
+            <div className="w-full h-48 flex items-center justify-center">
+              <div className="flex flex-col items-center gap-2">
+                <div className="w-16 h-16 rounded-2xl bg-white shadow-sm border border-gray-100 flex items-center justify-center">
+                  <span className="font-display font-extrabold text-2xl text-brand-navy/30">
+                    {product.name.charAt(0)}
+                  </span>
+                </div>
+                <span className="text-[10px] text-gray-400 uppercase tracking-widest font-sans">
+                  {product.brand}
+                </span>
+              </div>
             </div>
           )}
+          <div className="absolute inset-0 bg-brand-navy/0 group-hover:bg-brand-navy/35 transition-all duration-300 flex items-end justify-center pb-3 pointer-events-none">
+            <span className="text-white text-xs font-bold font-sans px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-sm opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+              Voir le produit →
+            </span>
+          </div>
         </Link>
 
-        {/* Badge */}
-        {badgeVariant && (
-          <div className="absolute top-2 left-2">
-            <Badge variant={badgeVariant} />
-          </div>
+        {/* Discount badge */}
+        {discountPct > 0 && (
+          <span className="absolute top-3 left-3 bg-red-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
+            -{discountPct}%
+          </span>
+        )}
+        {product.isFlashSale && !discountPct && (
+          <span className="absolute top-3 left-3 bg-brand-orange text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
+            Flash
+          </span>
         )}
 
-        {/* Wishlist button */}
+        {/* Wishlist */}
         <button
           onClick={() => toggle(product)}
           aria-label={isWished ? "Retirer des favoris" : "Ajouter aux favoris"}
-          className="absolute top-2 right-2 w-8 h-8 bg-white rounded-full shadow flex items-center justify-center hover:bg-gray-50 transition-colors"
+          className="absolute top-3 right-3 w-8 h-8 bg-white/90 backdrop-blur-sm rounded-full shadow-sm flex items-center justify-center hover:scale-110 transition-all"
         >
-          <Heart
-            size={16}
-            className={cn(
-              "transition-colors",
-              isWished ? "fill-red-500 text-red-500" : "text-gray-400"
-            )}
+          <HiHeart
+            size={15}
+            className={isWished ? "fill-red-500 text-red-500" : "text-gray-400"}
           />
         </button>
 
-        {/* Flash countdown */}
+        {/* Flash timer */}
         {product.isFlashSale && countdown && countdown !== "Terminé" && (
-          <div className="absolute bottom-0 left-0 right-0 bg-yellow-400 text-gray-900 text-center text-xs font-bold py-1">
-            Expire dans {countdown}
+          <div className="absolute bottom-0 inset-x-0 bg-brand-navy/90 text-white text-[11px] font-bold py-1 text-center tracking-wide">
+            ⏱ {countdown}
           </div>
         )}
       </div>
 
-      {/* Content */}
-      <div className="p-3 flex flex-col flex-1 gap-1">
-        <p className="text-xs text-gray-400 font-sans">{product.brand}</p>
+      {/* ── Content ── */}
+      <div className="p-4 flex flex-col flex-1 gap-1.5">
+
+        {/* Brand */}
+        {product.brand && (
+          <p className="text-[11px] text-brand-navy font-bold uppercase tracking-wider font-sans">{product.brand}</p>
+        )}
+
+        {/* Name */}
         <Link href={`/produit/${product.slug}`}>
-          <p className="text-sm font-semibold text-gray-800 line-clamp-2 font-sans leading-snug hover:text-brand-orange transition-colors">
+          <p className="text-sm font-semibold text-gray-800 line-clamp-2 font-sans leading-snug hover:text-brand-navy transition-colors">
             {product.name}
           </p>
         </Link>
 
-        <StarRating rating={product.rating} count={product.reviewCount} size="sm" />
-
-        {/* Pricing */}
-        <div className="mt-1">
-          <span className="text-base font-bold text-gray-900 font-display">
-            {formatFCFA(product.price)}
-          </span>
-          {hasDiscount && (
-            <span className="ml-2 text-xs text-gray-400 line-through font-sans">
-              {formatFCFA(product.originalPrice!)}
-            </span>
-          )}
-          {discountPct > 0 && (
-            <span className="ml-1 text-xs text-red-500 font-bold">-{discountPct}%</span>
+        {/* Stars */}
+        <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-0.5">
+            {[1,2,3,4,5].map((s) => (
+              <HiStar
+                key={s}
+                size={12}
+                className={s <= roundedRating ? "text-brand-orange fill-brand-orange" : "text-gray-200 fill-gray-200"}
+              />
+            ))}
+          </div>
+          {product.reviewCount > 0 && (
+            <span className="text-[11px] text-gray-400 font-sans">({product.reviewCount})</span>
           )}
         </div>
 
-        {/* Cash label */}
-        <p className="text-xs text-brand-cash font-semibold">
-          💵 Cash livraison
-        </p>
+        {/* Price */}
+        <div className="flex items-baseline gap-2 mt-1">
+          <span className="font-display font-extrabold text-brand-orange text-lg">
+            {formatFCFA(product.price)}
+          </span>
+          {hasDiscount && (
+            <span className="text-xs text-gray-400 line-through font-sans">
+              {formatFCFA(product.originalPrice!)}
+            </span>
+          )}
+        </div>
+
+        {/* Flash progress */}
+        {product.isFlashSale && (
+          <div className="mt-1.5">
+            {(() => {
+              const total = product.soldCount + product.stock;
+              const pct = total > 0 ? Math.min(100, Math.round((product.soldCount / total) * 100)) : 0;
+              return (
+                <>
+                  <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                    <div className="h-full bg-brand-orange rounded-full" style={{ width: `${pct}%` }} />
+                  </div>
+                  <p className="text-[10px] text-gray-400 mt-1 font-sans">
+                    {product.stock <= 5 ? `⚠️ Plus que ${product.stock} restants !` : `${pct}% vendus`}
+                  </p>
+                </>
+              );
+            })()}
+          </div>
+        )}
 
         {/* Add to cart */}
         <button
           onClick={() => addItem(product)}
-          disabled={product.stock === 0}
+          disabled={isOutOfStock}
           aria-label={`Ajouter ${product.name} au panier`}
           className={cn(
-            "mt-auto w-full flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-semibold transition-colors",
-            product.stock === 0
+            "mt-auto w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all duration-200",
+            isOutOfStock
               ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-              : "bg-brand-orange text-white hover:bg-orange-600 active:bg-orange-700"
+              : "bg-brand-orange text-white hover:bg-orange-600 active:scale-[0.98] shadow-sm hover:shadow-md"
           )}
         >
-          <ShoppingCart size={14} />
-          {product.stock === 0 ? "Rupture de stock" : "Ajouter au panier"}
+          <HiShoppingCart size={15} />
+          {isOutOfStock ? "Rupture de stock" : "Ajouter au panier"}
         </button>
       </div>
     </div>

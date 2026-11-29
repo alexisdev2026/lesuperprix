@@ -9,6 +9,7 @@ import { useAuthStore } from "@/store/auth";
 import { authApi } from "@/lib/api";
 import { User } from "@/types";
 import Button from "@/components/ui/Button";
+import { FormField, inputCls } from "@/components/ui/FormField";
 
 const registerSchema = z
   .object({
@@ -106,12 +107,12 @@ function InscriptionForm() {
     <div className="min-h-[70vh] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         {/* Card */}
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8 space-y-6">
+        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sm:p-8 space-y-6">
           {/* Logo */}
           <div className="text-center">
             <Link href="/">
-              <span className="font-display text-2xl font-extrabold text-brand-orange tracking-tight">
-                Ofonanci CI
+              <span className="font-display text-2xl font-extrabold tracking-tight">
+                <span className="text-brand-navy">Le Super</span><span className="text-brand-orange"> Prix.</span>
               </span>
             </Link>
           </div>
@@ -121,180 +122,121 @@ function InscriptionForm() {
               Créer un compte
             </h1>
             <p className="text-sm text-gray-500 font-sans">
-              Rejoignez Ofonanci — livraison partout en Côte d'Ivoire
+              Rejoignez Le Super Prix — livraison partout en Côte d'Ivoire
             </p>
           </div>
 
           {/* Form */}
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
-            {/* First + Last name */}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <label className="text-sm font-semibold text-gray-700 font-sans">
-                  Prénom <span className="text-red-500">*</span>
-                </label>
+            <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-4">
+              <FormField label="Prénom" error={errors.firstName} required htmlFor="reg-firstName">
                 <input
+                  id="reg-firstName"
                   type="text"
                   value={form.firstName}
                   onChange={(e) => setField("firstName", e.target.value)}
                   placeholder="Kouamé"
                   autoComplete="given-name"
-                  className={`w-full border rounded-lg px-3 py-2.5 text-sm font-sans focus:outline-none transition-colors ${
-                    errors.firstName
-                      ? "border-red-400 focus:border-red-500"
-                      : "border-gray-200 focus:border-brand-orange"
-                  }`}
+                  className={inputCls(errors.firstName)}
                 />
-                {errors.firstName && (
-                  <p className="text-xs text-red-500 font-sans">{errors.firstName}</p>
-                )}
-              </div>
-              <div className="space-y-1">
-                <label className="text-sm font-semibold text-gray-700 font-sans">
-                  Nom <span className="text-red-500">*</span>
-                </label>
+              </FormField>
+              <FormField label="Nom" error={errors.lastName} required htmlFor="reg-lastName">
                 <input
+                  id="reg-lastName"
                   type="text"
                   value={form.lastName}
                   onChange={(e) => setField("lastName", e.target.value)}
                   placeholder="Brou"
                   autoComplete="family-name"
-                  className={`w-full border rounded-lg px-3 py-2.5 text-sm font-sans focus:outline-none transition-colors ${
-                    errors.lastName
-                      ? "border-red-400 focus:border-red-500"
-                      : "border-gray-200 focus:border-brand-orange"
-                  }`}
+                  className={inputCls(errors.lastName)}
                 />
-                {errors.lastName && (
-                  <p className="text-xs text-red-500 font-sans">{errors.lastName}</p>
-                )}
-              </div>
+              </FormField>
             </div>
 
-            {/* Email */}
-            <div className="space-y-1">
-              <label className="text-sm font-semibold text-gray-700 font-sans">
-                Email <span className="text-red-500">*</span>
-              </label>
+            <FormField label="Email" error={errors.email} required htmlFor="reg-email">
               <input
+                id="reg-email"
                 type="email"
                 value={form.email}
                 onChange={(e) => setField("email", e.target.value)}
                 placeholder="kouame@exemple.ci"
                 autoComplete="email"
-                className={`w-full border rounded-lg px-3 py-2.5 text-sm font-sans focus:outline-none transition-colors ${
-                  errors.email
-                    ? "border-red-400 focus:border-red-500"
-                    : "border-gray-200 focus:border-brand-orange"
-                }`}
+                className={inputCls(errors.email)}
               />
-              {errors.email && (
-                <p className="text-xs text-red-500 font-sans">{errors.email}</p>
-              )}
-            </div>
+            </FormField>
 
-            {/* Phone */}
-            <div className="space-y-1">
-              <label className="text-sm font-semibold text-gray-700 font-sans">
-                Téléphone{" "}
-                <span className="text-gray-400 font-normal">(optionnel)</span>
-              </label>
+            <FormField
+              label="Téléphone"
+              error={errors.phone}
+              hint="Optionnel — pour le suivi de livraison"
+              htmlFor="reg-phone"
+            >
               <div className="flex gap-2">
-                <span className="border border-gray-200 rounded-lg px-3 py-2.5 text-sm font-sans text-gray-500 bg-gray-50 flex items-center">
+                <span className="border border-gray-200 rounded-xl px-4 py-3 text-sm font-sans text-gray-500 bg-gray-50 flex items-center flex-shrink-0">
                   +225
                 </span>
                 <input
+                  id="reg-phone"
                   type="tel"
                   value={form.phone}
                   onChange={(e) => setField("phone", e.target.value)}
                   placeholder="07 01 23 45 67"
                   autoComplete="tel"
-                  className={`flex-1 border rounded-lg px-3 py-2.5 text-sm font-sans focus:outline-none transition-colors ${
-                    errors.phone
-                      ? "border-red-400 focus:border-red-500"
-                      : "border-gray-200 focus:border-brand-orange"
-                  }`}
+                  className={`${inputCls(errors.phone)} flex-1`}
                 />
               </div>
-              {errors.phone && (
-                <p className="text-xs text-red-500 font-sans">{errors.phone}</p>
-              )}
-            </div>
+            </FormField>
 
-            {/* Password */}
-            <div className="space-y-1">
-              <label className="text-sm font-semibold text-gray-700 font-sans">
-                Mot de passe <span className="text-red-500">*</span>
-              </label>
+            <FormField label="Mot de passe" error={errors.password} required htmlFor="reg-password">
               <div className="relative">
                 <input
+                  id="reg-password"
                   type={showPassword ? "text" : "password"}
                   value={form.password}
                   onChange={(e) => setField("password", e.target.value)}
                   placeholder="8 caractères minimum"
                   autoComplete="new-password"
-                  className={`w-full border rounded-lg px-3 py-2.5 pr-10 text-sm font-sans focus:outline-none transition-colors ${
-                    errors.password
-                      ? "border-red-400 focus:border-red-500"
-                      : "border-gray-200 focus:border-brand-orange"
-                  }`}
+                  className={`${inputCls(errors.password)} pr-11`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
-              {errors.password && (
-                <p className="text-xs text-red-500 font-sans">{errors.password}</p>
-              )}
-            </div>
+            </FormField>
 
-            {/* Confirm password */}
-            <div className="space-y-1">
-              <label className="text-sm font-semibold text-gray-700 font-sans">
-                Confirmer le mot de passe <span className="text-red-500">*</span>
-              </label>
+            <FormField label="Confirmer le mot de passe" error={errors.confirmPassword} required htmlFor="reg-confirm">
               <div className="relative">
                 <input
+                  id="reg-confirm"
                   type={showConfirm ? "text" : "password"}
                   value={form.confirmPassword}
                   onChange={(e) => setField("confirmPassword", e.target.value)}
                   placeholder="Répétez votre mot de passe"
                   autoComplete="new-password"
-                  className={`w-full border rounded-lg px-3 py-2.5 pr-10 text-sm font-sans focus:outline-none transition-colors ${
-                    errors.confirmPassword
-                      ? "border-red-400 focus:border-red-500"
-                      : "border-gray-200 focus:border-brand-orange"
-                  }`}
+                  className={`${inputCls(errors.confirmPassword)} pr-11`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirm((v) => !v)}
                   aria-label={showConfirm ? "Masquer la confirmation" : "Afficher la confirmation"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
                 >
                   {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
-              {errors.confirmPassword && (
-                <p className="text-xs text-red-500 font-sans">
-                  {errors.confirmPassword}
-                </p>
-              )}
-            </div>
+            </FormField>
 
-            {/* API error */}
             {apiError && (
-              <div className="bg-red-50 border border-red-200 rounded-lg px-3 py-2.5">
+              <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3">
                 <p className="text-xs text-red-600 font-sans">{apiError}</p>
               </div>
             )}
 
-            {/* Submit */}
             <Button
               type="submit"
               variant="primary"
@@ -307,10 +249,9 @@ function InscriptionForm() {
             </Button>
           </form>
 
-          {/* Cash reminder */}
-          <div className="bg-[#E8F5E9] rounded-lg px-3 py-2.5 text-center">
+          <div className="bg-[#E8F5E9] border border-green-100 rounded-xl px-4 py-3 text-center">
             <p className="text-xs text-[#1B5E20] font-semibold font-sans">
-              Paiement Cash a la Livraison uniquement — aucune carte requise
+              Paiement Cash à la Livraison uniquement — aucune carte requise
             </p>
           </div>
 

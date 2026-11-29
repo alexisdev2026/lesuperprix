@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId } from "react";
-import { X } from "lucide-react";
+import { X } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface ModalProps {
@@ -43,7 +43,7 @@ export default function Modal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
       {/* Overlay */}
       <div
         className="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity duration-200"
@@ -57,15 +57,16 @@ export default function Modal({
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
         className={cn(
-          "relative z-10 w-full bg-white rounded-2xl shadow-xl",
-          "flex flex-col max-h-[90vh]",
-          "animate-in fade-in zoom-in-95 duration-200",
+          "relative z-10 w-full bg-white shadow-xl",
+          "rounded-t-2xl sm:rounded-2xl",
+          "flex flex-col max-h-[92vh] sm:max-h-[90vh]",
+          "animate-in fade-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200",
           sizeClasses[size]
         )}
       >
         {/* Header */}
         {(title !== undefined || true) && (
-          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 flex-shrink-0">
+          <div className="flex items-center justify-between px-4 py-4 sm:px-6 border-b border-gray-100 flex-shrink-0">
             {title ? (
               <h2
                 id={titleId}
@@ -87,7 +88,7 @@ export default function Modal({
         )}
 
         {/* Body — scrollable */}
-        <div className="overflow-y-auto flex-1 px-6 py-4">{children}</div>
+        <div className="overflow-y-auto flex-1 px-4 py-4 sm:px-6">{children}</div>
       </div>
     </div>
   );
