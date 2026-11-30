@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { Search, Eye, ShieldOff, ShieldCheck } from "@/lib/icons";
+import { Search, Eye, ShieldOff, ShieldCheck, Pencil, Trash2, KeyRound } from "@/lib/icons";
 import ModerationTable from "@/components/admin/ModerationTable";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
@@ -48,6 +48,14 @@ export default function AdminUtilisateursPage() {
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("ALL");
   const [profileUser, setProfileUser] = useState<AdminUser | null>(null);
+  const [editUser, setEditUser] = useState<AdminUser | null>(null);
+  const [editForm, setEditForm] = useState({ name: "", email: "", phone: "", role: "USER" as AdminUserRole });
+  const [editLoading, setEditLoading] = useState(false);
+  const [deleteUser, setDeleteUser] = useState<AdminUser | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [pwdUser, setPwdUser] = useState<AdminUser | null>(null);
+  const [newPassword, setNewPassword] = useState("");
+  const [pwdLoading, setPwdLoading] = useState(false);
 
   useEffect(() => {
     if (!token) return;
@@ -69,6 +77,56 @@ export default function AdminUtilisateursPage() {
       return matchRole && matchSearch;
     });
   }, [users, search, roleFilter]);
+
+  const openEdit = (user: AdminUser) => {
+    setEditUser(user);
+    setEditForm({ name: user.name, email: user.email, phone: user.phone, role: user.role });
+  };
+
+  const handleEdit = async () => {
+    if (!token || !editUser) return;
+    setEditLoading(true);
+    try {
+      await adminApi.updateUser(token, editUser.id, editForm);
+      setUsers((prev) => prev.map((u) => u.id === editUser.id ? { ...u, ...editForm } : u));
+      show("Utilisateur mis à jour", "success");
+      setEditUser(null);
+    } catch {
+      show("Erreur lors de la modification", "error");
+    } finally {
+      setEditLoading(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!token || !deleteUser) return;
+    setDeleteLoading(true);
+    try {
+      await adminApi.deleteUser(token, deleteUser.id);
+      setUsers((prev) => prev.filter((u) => u.id !== deleteUser.id));
+      show(`${deleteUser.name} supprimé`, "success");
+      setDeleteUser(null);
+    } catch {
+      show("Erreur lors de la suppression", "error");
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
+  const handleResetPassword = async () => {
+    if (!token || !pwdUser || newPassword.length < 6) return;
+    setPwdLoading(true);
+    try {
+      await adminApi.resetUserPassword(token, pwdUser.id, newPassword);
+      show("Mot de passe mis à jour", "success");
+      setPwdUser(null);
+      setNewPassword("");
+    } catch {
+      show("Erreur lors du changement de mot de passe", "error");
+    } finally {
+      setPwdLoading(false);
+    }
+  };
 
   const toggleStatus = async (user: AdminUser) => {
     if (!token) return;
@@ -148,37 +206,26 @@ export default function AdminUtilisateursPage() {
 
   const actions = (row: AdminUser) => {
     const isActive = row.status === "ACTIVE" || row.isActive === true;
+    const isSelf = row.role === "ADMIN";
     return (
-      <>
-        <Button
-          size="sm"
-          variant="ghost"
-          className="bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-200"
-          onClick={() => setProfileUser(row)}
-          aria-label={`Voir profil de ${row.name}`}
-        >
-          <Eye size={14} />
-          Voir
+      <div className="flex flex-wrap gap-1">
+        <Button size="sm" variant="ghost" className="bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-200" onClick={() => setProfileUser(row)} aria-label={`Voir ${row.name}`}>
+          <Eye size={14} /> Voir
         </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          className={cn(
-            "border",
-            isActive
-              ? "bg-red-50 text-red-600 hover:bg-red-100 border-red-200"
-              : "bg-green-50 text-green-700 hover:bg-green-100 border-green-200"
-          )}
-          onClick={() => toggleStatus(row)}
-          disabled={row.role === "ADMIN"}
-          aria-label={
-            isActive ? `Suspendre ${row.name}` : `Reactiver ${row.name}`
-          }
-        >
+        <Button size="sm" variant="ghost" className="bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200" onClick={() => openEdit(row)} aria-label={`Modifier ${row.name}`}>
+          <Pencil size={14} /> Modifier
+        </Button>
+        <Button size="sm" variant="ghost" className="bg-yellow-50 text-yellow-700 hover:bg-yellow-100 border border-yellow-200" onClick={() => { setPwdUser(row); setNewPassword(""); }} aria-label={`Mot de passe ${row.name}`}>
+          <KeyRound size={14} /> MDP
+        </Button>
+        <Button size="sm" variant="ghost" className={cn("border", isActive ? "bg-red-50 text-red-600 hover:bg-red-100 border-red-200" : "bg-green-50 text-green-700 hover:bg-green-100 border-green-200")} onClick={() => toggleStatus(row)} disabled={isSelf} aria-label={isActive ? `Suspendre ${row.name}` : `Reactiver ${row.name}`}>
           {isActive ? <ShieldOff size={14} /> : <ShieldCheck size={14} />}
           {isActive ? "Suspendre" : "Reactiver"}
         </Button>
-      </>
+        <Button size="sm" variant="ghost" className="bg-red-50 text-red-600 hover:bg-red-100 border border-red-200" onClick={() => setDeleteUser(row)} disabled={isSelf} aria-label={`Supprimer ${row.name}`}>
+          <Trash2 size={14} /> Supprimer
+        </Button>
+      </div>
     );
   };
 
@@ -241,6 +288,74 @@ export default function AdminUtilisateursPage() {
         actions={actions}
         emptyMessage="Aucun utilisateur trouve"
       />
+
+      {/* Modal modifier utilisateur */}
+      <Modal isOpen={!!editUser} onClose={() => setEditUser(null)} title="Modifier l'utilisateur" size="md">
+        {editUser && (
+          <div className="space-y-4">
+            <div className="space-y-3">
+              {(["name", "email", "phone"] as const).map((field) => (
+                <div key={field}>
+                  <label className="block text-xs font-semibold text-gray-600 mb-1 capitalize">{field === "name" ? "Nom" : field === "email" ? "Email" : "Téléphone"}</label>
+                  <input
+                    type={field === "email" ? "email" : "text"}
+                    value={editForm[field]}
+                    onChange={(e) => setEditForm((f) => ({ ...f, [field]: e.target.value }))}
+                    className="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-orange/30 focus:border-brand-orange"
+                  />
+                </div>
+              ))}
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 mb-1">Rôle</label>
+                <select value={editForm.role} onChange={(e) => setEditForm((f) => ({ ...f, role: e.target.value as AdminUserRole }))} className="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-orange/30 focus:border-brand-orange">
+                  <option value="USER">Client</option>
+                  <option value="VENDOR">Vendeur</option>
+                  <option value="ADMIN">Admin</option>
+                </select>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="ghost" size="md" onClick={() => setEditUser(null)}>Annuler</Button>
+              <Button variant="primary" size="md" loading={editLoading} onClick={handleEdit}>Enregistrer</Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Modal suppression */}
+      <Modal isOpen={!!deleteUser} onClose={() => setDeleteUser(null)} title="Supprimer l'utilisateur" size="sm">
+        {deleteUser && (
+          <div className="space-y-4">
+            <p className="text-sm font-sans text-gray-700">
+              Supprimer définitivement <strong>{deleteUser.name}</strong> ({deleteUser.email}) ? Cette action est irréversible.
+            </p>
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" size="md" onClick={() => setDeleteUser(null)}>Annuler</Button>
+              <Button variant="primary" size="md" loading={deleteLoading} className="bg-red-600 hover:bg-red-700" onClick={handleDelete}>Supprimer</Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Modal mot de passe */}
+      <Modal isOpen={!!pwdUser} onClose={() => setPwdUser(null)} title="Changer le mot de passe" size="sm">
+        {pwdUser && (
+          <div className="space-y-4">
+            <p className="text-sm text-gray-600 font-sans">Nouveau mot de passe pour <strong>{pwdUser.name}</strong></p>
+            <input
+              type="password"
+              placeholder="Minimum 6 caractères"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-orange/30 focus:border-brand-orange"
+            />
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" size="md" onClick={() => setPwdUser(null)}>Annuler</Button>
+              <Button variant="primary" size="md" loading={pwdLoading} disabled={newPassword.length < 6} onClick={handleResetPassword}>Enregistrer</Button>
+            </div>
+          </div>
+        )}
+      </Modal>
 
       {/* Modal profil utilisateur */}
       <Modal

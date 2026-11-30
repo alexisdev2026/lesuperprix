@@ -244,6 +244,23 @@ export const adminApi = {
       method: "PATCH",
       headers: authHeader(token),
     }),
+  updateUser: (token: string, id: string, data: { name?: string; email?: string; phone?: string; role?: string }) =>
+    request<unknown>(`/admin/users/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+      headers: authHeader(token),
+    }),
+  deleteUser: (token: string, id: string) =>
+    request<unknown>(`/admin/users/${id}`, {
+      method: "DELETE",
+      headers: authHeader(token),
+    }),
+  resetUserPassword: (token: string, id: string, password: string) =>
+    request<unknown>(`/admin/users/${id}/password`, {
+      method: "PATCH",
+      body: JSON.stringify({ password }),
+      headers: authHeader(token),
+    }),
   getVendors: (token: string) =>
     request<{ data: unknown[] }>("/admin/vendors", {
       headers: authHeader(token),
