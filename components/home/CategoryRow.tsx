@@ -42,12 +42,15 @@ export default function CategoryRow({ name, slug, icon, products }: CategoryRowP
       </div>
 
       {/* Produits */}
-      <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide lg:hidden">
-        {products.map((p) => (
-          <div key={p.id} className="min-w-[210px] flex-shrink-0">
-            <ProductCard product={p} />
-          </div>
-        ))}
+      <div className="relative lg:hidden">
+        <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
+          {products.map((p) => (
+            <div key={p.id} className="min-w-[210px] flex-shrink-0">
+              <ProductCard product={p} />
+            </div>
+          ))}
+        </div>
+        <div className="absolute right-0 top-0 bottom-2 w-14 bg-gradient-to-l from-[#F7F7F5] to-transparent pointer-events-none" />
       </div>
       <div className="hidden lg:grid lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4">
         {products.map((p) => (

@@ -7,12 +7,14 @@ import ChatWidget from "@/components/chat/ChatWidget";
 import ScrollToTop from "@/components/ui/ScrollToTop";
 
 const DASHBOARD_PREFIXES = ["/vendeur", "/admin"];
+const AUTH_PATHS = ["/connexion", "/inscription", "/mot-de-passe-oublie"];
 
 export default function ConditionalLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isDashboard = DASHBOARD_PREFIXES.some((p) => pathname.startsWith(p));
+  const isAuth = AUTH_PATHS.some((p) => pathname.startsWith(p));
 
-  if (isDashboard) {
+  if (isDashboard || isAuth) {
     return <>{children}</>;
   }
 

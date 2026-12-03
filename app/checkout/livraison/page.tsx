@@ -369,7 +369,7 @@ export default function CheckoutLivraisonPage() {
 
             <div className="bg-[#E8F5E9] rounded-lg px-3 py-2 text-center">
               <span className="text-[#1B5E20] font-bold text-xs font-sans">
-                Paiement Cash a la Livraison
+                Paiement Cash à la Livraison
               </span>
             </div>
           </div>

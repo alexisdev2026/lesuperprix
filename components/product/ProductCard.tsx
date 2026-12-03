@@ -42,20 +42,20 @@ export default function ProductCard({ product, className }: ProductCardProps) {
   const roundedRating = Math.round(rating);
 
   return (
-    <div className={cn("group bg-white rounded-2xl overflow-hidden border border-gray-100 hover:shadow-lg transition-all duration-300 flex flex-col", className)}>
+    <div className={cn("group bg-white rounded-2xl overflow-hidden border border-gray-100 hover:border-brand-orange/20 hover:shadow-lg transition-all duration-300 flex flex-col", className)}>
 
       {/* ── Image ── */}
-      <div className="relative overflow-hidden bg-brand-cream">
-        <Link href={`/produit/${product.slug}`} aria-label={product.name}>
+      <div className="relative overflow-hidden bg-brand-cream aspect-[4/3]">
+        <Link href={`/produit/${product.slug}`} aria-label={product.name} className="absolute inset-0">
           {!imgError && product.images[0] ? (
             <img
               src={product.images[0]}
               alt={product.name}
-              className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               onError={() => setImgError(true)}
             />
           ) : (
-            <div className="w-full h-48 flex items-center justify-center">
+            <div className="w-full h-full flex items-center justify-center">
               <div className="flex flex-col items-center gap-2">
                 <div className="w-16 h-16 rounded-2xl bg-white shadow-sm border border-gray-100 flex items-center justify-center">
                   <span className="font-display font-extrabold text-2xl text-brand-navy/30">

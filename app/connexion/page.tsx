@@ -10,6 +10,7 @@ import { authApi } from "@/lib/api";
 import { User } from "@/types";
 import Button from "@/components/ui/Button";
 import { FormField, inputCls } from "@/components/ui/FormField";
+import AuthLayout from "@/components/layout/AuthLayout";
 
 const loginSchema = z.object({
   email: z.string().email("Adresse email invalide"),
@@ -81,27 +82,15 @@ function ConnexionForm() {
   };
 
   return (
-    <div className="min-h-[70vh] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md">
-        {/* Card */}
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sm:p-8 space-y-6">
-          {/* Logo */}
-          <div className="text-center">
-            <Link href="/">
-              <span className="font-display text-2xl font-extrabold tracking-tight">
-                <span className="text-brand-navy">Le Super</span><span className="text-brand-orange"> Prix.</span>
-              </span>
-            </Link>
-          </div>
-
-          <div className="text-center space-y-1">
-            <h1 className="font-display text-xl font-extrabold text-gray-900">
-              Connexion
-            </h1>
-            <p className="text-sm text-gray-500 font-sans">
-              Accédez à votre compte pour suivre vos commandes
-            </p>
-          </div>
+    <div className="bg-white rounded-2xl shadow-sm border border-gray-100/80 p-6 sm:p-8 space-y-6">
+      <div className="space-y-1">
+        <h1 className="font-display text-2xl font-extrabold text-gray-900">
+          Connexion
+        </h1>
+        <p className="text-sm text-gray-500 font-sans">
+          Accédez à votre compte pour suivre vos commandes
+        </p>
+      </div>
 
           {/* Form */}
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
@@ -172,30 +161,30 @@ function ConnexionForm() {
           {/* Cash reminder */}
           <div className="bg-[#E8F5E9] rounded-lg px-3 py-2.5 text-center">
             <p className="text-xs text-[#1B5E20] font-semibold font-sans">
-              Paiement Cash a la Livraison uniquement
+              Paiement Cash à la Livraison uniquement
             </p>
           </div>
 
-          {/* Register link */}
-          <p className="text-center text-sm font-sans text-gray-600">
-            Pas encore de compte ?{" "}
-            <Link
-              href={redirect ? `/inscription?redirect=${encodeURIComponent(redirect)}` : "/inscription"}
-              className="text-brand-orange font-semibold hover:underline"
-            >
-              S'inscrire
-            </Link>
-          </p>
-        </div>
-      </div>
+      {/* Register link */}
+      <p className="text-center text-sm font-sans text-gray-600">
+        Pas encore de compte ?{" "}
+        <Link
+          href={redirect ? `/inscription?redirect=${encodeURIComponent(redirect)}` : "/inscription"}
+          className="text-brand-orange font-semibold hover:underline"
+        >
+          S'inscrire
+        </Link>
+      </p>
     </div>
   );
 }
 
 export default function ConnexionPage() {
   return (
-    <Suspense fallback={null}>
-      <ConnexionForm />
-    </Suspense>
+    <AuthLayout>
+      <Suspense fallback={null}>
+        <ConnexionForm />
+      </Suspense>
+    </AuthLayout>
   );
 }

@@ -336,7 +336,7 @@ export default function ProductDetail({ product, similar }: Props) {
           {/* Cash badge */}
           <div className="bg-[#E8F5E9] border border-[#A5D6A7] rounded-xl px-4 py-3 flex items-center justify-center gap-2">
             <span className="text-[#1B5E20] font-bold text-sm font-sans">
-              Paiement Cash a la Livraison
+              Paiement Cash à la Livraison
             </span>
           </div>
 

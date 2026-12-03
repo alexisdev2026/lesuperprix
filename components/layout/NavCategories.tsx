@@ -61,11 +61,9 @@ export default function NavCategories() {
           <button
             onClick={() => scroll("left")}
             aria-label="Défiler à gauche"
-            className="flex-shrink-0 w-9 self-stretch flex items-center justify-center z-10"
+            className="flex-shrink-0 w-8 self-stretch flex items-center justify-center z-10 bg-gradient-to-r from-brand-navy to-transparent"
           >
-            <span className="w-6 h-6 rounded-full bg-white text-brand-navy shadow flex items-center justify-center hover:bg-gray-100 transition-colors">
-              <HiChevronLeft size={14} />
-            </span>
+            <HiChevronLeft size={16} className="text-white/70 hover:text-white transition-colors" />
           </button>
         )}
 
@@ -118,11 +116,9 @@ export default function NavCategories() {
           <button
             onClick={() => scroll("right")}
             aria-label="Défiler à droite"
-            className="flex-shrink-0 w-9 self-stretch flex items-center justify-center z-10"
+            className="flex-shrink-0 w-8 self-stretch flex items-center justify-center z-10 bg-gradient-to-l from-brand-navy to-transparent"
           >
-            <span className="w-6 h-6 rounded-full bg-white text-brand-navy shadow flex items-center justify-center hover:bg-gray-100 transition-colors">
-              <HiChevronRight size={14} />
-            </span>
+            <HiChevronRight size={16} className="text-white/70 hover:text-white transition-colors" />
           </button>
         )}
 

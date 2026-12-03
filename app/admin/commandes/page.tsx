@@ -164,7 +164,7 @@ export default function AdminCommandesPage() {
           Commandes
         </h1>
         <p className="text-sm text-gray-500 font-sans mt-1">
-          {meta.total} commande{meta.total > 1 ? "s" : ""} au total — paiement uniquement en cash a la livraison.
+          {meta.total} commande{meta.total > 1 ? "s" : ""} au total — paiement uniquement en cash à la livraison.
         </p>
       </div>
 

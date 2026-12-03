@@ -430,7 +430,7 @@ export default function VendeurInscriptionPage() {
             <div className="space-y-5">
               <div>
                 <h2 className="font-display font-bold text-xl text-gray-900">
-                  Recapitulatif & Validation
+                  Récapitulatif & Validation
                 </h2>
                 <p className="text-sm text-gray-500 mt-0.5">
                   Verifiez vos informations avant de soumettre
@@ -503,7 +503,7 @@ export default function VendeurInscriptionPage() {
                   />
                   <span className="text-sm text-gray-700">
                     Je comprends que les paiements sont en{" "}
-                    <strong>cash a la livraison uniquement</strong> — aucun paiement en ligne.
+                    <strong>cash à la livraison uniquement</strong> — aucun paiement en ligne.
                   </span>
                 </label>
                 {errors3.acceptCash && (

@@ -36,10 +36,10 @@ export default function PanierPage() {
     if (!couponInput.trim()) return;
     const ok = applyCoupon(couponInput.trim());
     if (ok) {
-      setCouponSuccess("Code promo applique !");
+      setCouponSuccess("Code promo appliqué !");
       setCouponError("");
     } else {
-      setCouponError("Code invalide ou expire.");
+      setCouponError("Code invalide ou expiré.");
       setCouponSuccess("");
     }
   };
@@ -164,7 +164,7 @@ export default function PanierPage() {
             </p>
             {couponCode ? (
               <div className="text-sm text-brand-cash font-semibold">
-                Code <span className="font-bold">{couponCode}</span> applique - {formatFCFA(discount)} de reduction
+                Code <span className="font-bold">{couponCode}</span> appliqué — {formatFCFA(discount)} de réduction
               </div>
             ) : (
               <div className="flex gap-2">
@@ -197,7 +197,7 @@ export default function PanierPage() {
         <div className="lg:w-80 xl:w-96">
           <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm sticky top-24 space-y-4">
             <h2 className="font-display text-lg font-extrabold text-gray-900">
-              Recapitulatif
+              Récapitulatif
             </h2>
 
             <div className="space-y-2 text-sm font-sans">
@@ -213,13 +213,13 @@ export default function PanierPage() {
               </div>
               {discount > 0 && (
                 <div className="flex justify-between text-brand-cash">
-                  <span>Reduction</span>
+                  <span>Réduction</span>
                   <span className="font-semibold">-{formatFCFA(discount)}</span>
                 </div>
               )}
               {subtotal < 5000 && shipping > 0 && (
                 <p className="text-xs text-gray-400">
-                  Livraison gratuite a partir de {formatFCFA(5000)}
+                  Livraison gratuite à partir de {formatFCFA(5000)}
                 </p>
               )}
             </div>
@@ -236,7 +236,7 @@ export default function PanierPage() {
             {/* Cash badge */}
             <div className="bg-[#E8F5E9] rounded-lg px-3 py-2 flex items-center justify-center">
               <span className="text-[#1B5E20] font-bold text-sm">
-                💵 Paiement Cash a la Livraison
+                💵 Paiement Cash à la Livraison
               </span>
             </div>
 

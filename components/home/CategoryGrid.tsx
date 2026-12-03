@@ -45,6 +45,7 @@ export default function CategoryGrid({ categories }: CategoryGridProps) {
       </div>
 
       {/* Rangée horizontale scrollable */}
+      <div className="relative">
       <div className="flex gap-3 md:gap-4 overflow-x-auto pb-2 scrollbar-hide">
         {categories.map((cat) => {
           const imgSrc = getImage(cat.slug);
@@ -75,6 +76,8 @@ export default function CategoryGrid({ categories }: CategoryGridProps) {
             </Link>
           );
         })}
+      </div>
+      <div className="absolute right-0 top-0 bottom-2 w-12 bg-gradient-to-l from-[#F7F7F5] to-transparent pointer-events-none" />
       </div>
     </section>
   );

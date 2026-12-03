@@ -10,6 +10,7 @@ import { authApi } from "@/lib/api";
 import { User } from "@/types";
 import Button from "@/components/ui/Button";
 import { FormField, inputCls } from "@/components/ui/FormField";
+import AuthLayout from "@/components/layout/AuthLayout";
 
 const registerSchema = z
   .object({
@@ -104,27 +105,15 @@ function InscriptionForm() {
   };
 
   return (
-    <div className="min-h-[70vh] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md">
-        {/* Card */}
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sm:p-8 space-y-6">
-          {/* Logo */}
-          <div className="text-center">
-            <Link href="/">
-              <span className="font-display text-2xl font-extrabold tracking-tight">
-                <span className="text-brand-navy">Le Super</span><span className="text-brand-orange"> Prix.</span>
-              </span>
-            </Link>
-          </div>
-
-          <div className="text-center space-y-1">
-            <h1 className="font-display text-xl font-extrabold text-gray-900">
-              Créer un compte
-            </h1>
-            <p className="text-sm text-gray-500 font-sans">
-              Rejoignez Le Super Prix — livraison partout en Côte d'Ivoire
-            </p>
-          </div>
+    <div className="bg-white rounded-2xl shadow-sm border border-gray-100/80 p-6 sm:p-8 space-y-6">
+      <div className="space-y-1">
+        <h1 className="font-display text-2xl font-extrabold text-gray-900">
+          Créer un compte
+        </h1>
+        <p className="text-sm text-gray-500 font-sans">
+          Rejoignez Le Super Prix — livraison partout en Côte d'Ivoire
+        </p>
+      </div>
 
           {/* Form */}
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
@@ -255,26 +244,26 @@ function InscriptionForm() {
             </p>
           </div>
 
-          {/* Login link */}
-          <p className="text-center text-sm font-sans text-gray-600">
-            Déjà un compte ?{" "}
-            <Link
-              href={redirect ? `/connexion?redirect=${encodeURIComponent(redirect)}` : "/connexion"}
-              className="text-brand-orange font-semibold hover:underline"
-            >
-              Se connecter
-            </Link>
-          </p>
-        </div>
-      </div>
+      {/* Login link */}
+      <p className="text-center text-sm font-sans text-gray-600">
+        Déjà un compte ?{" "}
+        <Link
+          href={redirect ? `/connexion?redirect=${encodeURIComponent(redirect)}` : "/connexion"}
+          className="text-brand-orange font-semibold hover:underline"
+        >
+          Se connecter
+        </Link>
+      </p>
     </div>
   );
 }
 
 export default function InscriptionPage() {
   return (
-    <Suspense fallback={null}>
-      <InscriptionForm />
-    </Suspense>
+    <AuthLayout>
+      <Suspense fallback={null}>
+        <InscriptionForm />
+      </Suspense>
+    </AuthLayout>
   );
 }

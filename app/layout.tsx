@@ -31,7 +31,7 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <body
-        className={`${nunito.variable} ${outfit.variable} font-sans antialiased bg-white text-gray-900`}
+        className={`${nunito.variable} ${outfit.variable} font-sans antialiased bg-[#F7F7F5] text-gray-900`}
       >
         <ConditionalLayout>{children}</ConditionalLayout>
         <ToastContainer />
