@@ -62,9 +62,13 @@ export default function ProductCard({ product, className }: ProductCardProps) {
                     {product.name.charAt(0)}
                   </span>
                 </div>
-                <span className="text-[10px] text-gray-400 uppercase tracking-widest font-sans">
+                <Link
+                  href={`/recherche?marque=${encodeURIComponent(product.brand)}`}
+                  className="text-[10px] text-gray-400 uppercase tracking-widest font-sans hover:text-brand-orange transition-colors"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   {product.brand}
-                </span>
+                </Link>
               </div>
             </div>
           )}
@@ -112,7 +116,12 @@ export default function ProductCard({ product, className }: ProductCardProps) {
 
         {/* Brand */}
         {product.brand && (
-          <p className="text-[11px] text-brand-navy font-bold uppercase tracking-wider font-sans">{product.brand}</p>
+          <Link
+            href={`/recherche?marque=${encodeURIComponent(product.brand)}`}
+            className="text-[11px] text-brand-navy font-bold uppercase tracking-wider font-sans hover:text-brand-orange transition-colors self-start"
+          >
+            {product.brand}
+          </Link>
         )}
 
         {/* Name */}
