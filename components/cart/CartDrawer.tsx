@@ -174,7 +174,7 @@ export default function CartDrawer() {
               {/* Badge cash */}
               <div className="flex justify-center">
                 <span className="bg-[#E8F5E9] text-[#1B5E20] font-bold px-3 py-1 rounded-full text-sm">
-                  💵 Paiement a la livraison
+                  💵 Paiement cash à la livraison
                 </span>
               </div>
 

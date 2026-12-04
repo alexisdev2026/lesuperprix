@@ -20,6 +20,7 @@ import { Product } from "@/types";
 import { useCartStore } from "@/store/cart";
 import { useWishlistStore } from "@/store/wishlist";
 import { useAuthStore } from "@/store/auth";
+import { useUIStore } from "@/store/ui";
 import { formatFCFA, formatCountdown, cn } from "@/lib/utils";
 import StarRating from "@/components/ui/StarRating";
 import Button from "@/components/ui/Button";
@@ -36,6 +37,7 @@ export default function ProductDetail({ product, similar }: Props) {
   const addItem = useCartStore((s) => s.addItem);
   const toggle = useWishlistStore((s) => s.toggle);
   const isWished = useWishlistStore((s) => s.has(product.id));
+  const openCart = useUIStore((s) => s.openCart);
 
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -92,7 +94,10 @@ export default function ProductDetail({ product, similar }: Props) {
   const handleAddToCart = () => {
     addItem(product, quantity);
     setAddedToCart(true);
-    setTimeout(() => setAddedToCart(false), 2000);
+    setTimeout(() => {
+      setAddedToCart(false);
+      openCart();
+    }, 600);
   };
 
   // Fake "X people watching" for social proof (replace with real data later)
@@ -275,7 +280,7 @@ export default function ProductDetail({ product, similar }: Props) {
             </div>
             {hasDiscount && (
               <p className="text-sm text-brand-cash font-semibold font-sans">
-                Vous economisez {formatFCFA(product.originalPrice! - product.price)}
+                Vous économisez {formatFCFA(product.originalPrice! - product.price)}
               </p>
             )}
           </div>

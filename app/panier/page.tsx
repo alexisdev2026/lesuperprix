@@ -130,7 +130,7 @@ export default function PanierPage() {
                   <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden">
                     <button
                       onClick={() => updateQuantity(product.id, quantity - 1)}
-                      aria-label="Diminuer la quantite"
+                      aria-label="Diminuer la quantité"
                       className="w-10 h-10 flex items-center justify-center hover:bg-gray-100 transition-colors text-gray-600"
                     >
                       <Minus size={14} />
@@ -140,7 +140,7 @@ export default function PanierPage() {
                     </span>
                     <button
                       onClick={() => updateQuantity(product.id, quantity + 1)}
-                      aria-label="Augmenter la quantite"
+                      aria-label="Augmenter la quantité"
                       disabled={quantity >= product.stock}
                       className="w-10 h-10 flex items-center justify-center hover:bg-gray-100 transition-colors text-gray-600 disabled:opacity-30 disabled:cursor-not-allowed"
                     >
