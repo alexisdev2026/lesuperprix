@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { z } from "zod";
-import { Product } from "@/types";
-import { CATEGORIES } from "@/lib/mock-data";
+import { Product, Category } from "@/types";
+import { categoriesApi } from "@/lib/api";
 import Button from "@/components/ui/Button";
 
 const productSchema = z.object({
@@ -34,6 +34,14 @@ interface ProductFormProps {
 }
 
 export default function ProductForm({ product, onSave, onCancel }: ProductFormProps) {
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  useEffect(() => {
+    categoriesApi.list().then((res) => {
+      setCategories((res.data as Category[]).filter((c) => !c.parentId));
+    }).catch(() => {});
+  }, []);
+
   const [form, setForm] = useState<ProductFormData>({
     name: product?.name ?? "",
     description: product?.description ?? "",
@@ -82,7 +90,7 @@ export default function ProductForm({ product, onSave, onCancel }: ProductFormPr
     }
 
     const data = parsed.data;
-    const selectedCategory = CATEGORIES.find((c) => c.name === data.category);
+    const selectedCategory = categories.find((c) => c.name === data.category);
     const result: Partial<Product> = {
       ...(product ?? {}),
       name: data.name,
@@ -195,9 +203,9 @@ export default function ProductForm({ product, onSave, onCancel }: ProductFormPr
             className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange/30 focus:border-brand-orange transition bg-white"
           >
             <option value="">Choisir...</option>
-            {CATEGORIES.map((cat) => (
+            {categories.map((cat) => (
               <option key={cat.id} value={cat.name}>
-                {cat.icon} {cat.name}
+                {cat.name}
               </option>
             ))}
           </select>
