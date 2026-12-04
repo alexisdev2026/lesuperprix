@@ -39,7 +39,6 @@ function RechercheInner() {
   const [pages, setPages]         = useState(1);
 
   const fetchResults = useCallback(async (query: string, brand: string, s: SortValue, p: number) => {
-    if (!query.trim() && !brand.trim()) return;
     setLoading(true);
     try {
       const params: Record<string, string> = { sort: s, page: String(p), limit: "20" };
@@ -81,12 +80,12 @@ function RechercheInner() {
                 ? <>Produits <span className="text-brand-orange">{marque}</span></>
                 : q
                 ? <>Résultats pour &laquo;&nbsp;<span className="text-brand-orange">{q}</span>&nbsp;&raquo;</>
-                : "Recherche"}
+                : "Notre Boutique"}
             </span>
           </h1>
-          {!loading && (q || marque) && (
+          {!loading && (
             <p className="text-sm text-gray-500 mt-0.5 font-sans">
-              {total} produit{total !== 1 ? "s" : ""} trouvé{total !== 1 ? "s" : ""}
+              {total} produit{total !== 1 ? "s" : ""}{q || marque ? " trouvé" + (total !== 1 ? "s" : "") : ""}
             </p>
           )}
         </div>
@@ -115,13 +114,11 @@ function RechercheInner() {
         <div className="text-center py-20">
           <Search size={48} className="mx-auto mb-4 text-gray-200" />
           <p className="font-display text-lg font-bold text-gray-500">
-            {q || marque ? "Aucun produit trouvé" : "Entrez un terme de recherche"}
+            Aucun produit trouvé
           </p>
-          {(q || marque) && (
-            <p className="text-sm text-gray-400 mt-1 font-sans">
-              Essayez avec d&apos;autres mots-clés ou parcourez les catégories
-            </p>
-          )}
+          <p className="text-sm text-gray-400 mt-1 font-sans">
+            Essayez avec d&apos;autres mots-clés ou parcourez les catégories
+          </p>
         </div>
       ) : (
         <>
