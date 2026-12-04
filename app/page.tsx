@@ -2,8 +2,10 @@ import HeroSection from "@/components/home/HeroSection";
 import FlashSales from "@/components/home/FlashSales";
 import CategoryGrid from "@/components/home/CategoryGrid";
 import CategoryRow from "@/components/home/CategoryRow";
+import CashBanner from "@/components/home/CashBanner";
 import PromoBanner from "@/components/home/PromoBanner";
 import TrustBar from "@/components/home/TrustBar";
+import NewsletterForm from "@/components/home/NewsletterForm";
 import type { Banner, Category, Product } from "@/types";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
@@ -61,11 +63,17 @@ export default async function HomePage() {
         ))}
       </div>
 
-      {/* 5 — Promo banner */}
+      {/* 5 — Cash banner + trust */}
+      <CashBanner />
+
+      {/* 6 — Promo banner */}
       <PromoBanner />
 
-      {/* 6 — Trust bar */}
+      {/* 7 — Trust bar */}
       <TrustBar />
+
+      {/* 8 — Newsletter */}
+      <NewsletterForm />
 
     </div>
   );

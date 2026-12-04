@@ -28,7 +28,8 @@ export default function RecherchePage() {
 
 function RechercheInner() {
   const searchParams = useSearchParams();
-  const q = searchParams.get("q") ?? "";
+  const q      = searchParams.get("q") ?? "";
+  const marque = searchParams.get("marque") ?? "";
 
   const [products, setProducts]   = useState<Product[]>([]);
   const [total, setTotal]         = useState(0);
@@ -37,11 +38,14 @@ function RechercheInner() {
   const [page, setPage]           = useState(1);
   const [pages, setPages]         = useState(1);
 
-  const fetchResults = useCallback(async (query: string, s: SortValue, p: number) => {
-    if (!query.trim()) return;
+  const fetchResults = useCallback(async (query: string, brand: string, s: SortValue, p: number) => {
+    if (!query.trim() && !brand.trim()) return;
     setLoading(true);
     try {
-      const qs = new URLSearchParams({ search: query, sort: s, page: String(p), limit: "20" });
+      const params: Record<string, string> = { sort: s, page: String(p), limit: "20" };
+      if (query.trim()) params.search = query;
+      if (brand.trim()) params.brand  = brand;
+      const qs = new URLSearchParams(params);
       const res = await fetch(`${API}/products?${qs}`);
       if (!res.ok) throw new Error();
       const json = await res.json();
@@ -58,12 +62,12 @@ function RechercheInner() {
 
   useEffect(() => {
     setPage(1);
-    fetchResults(q, sort, 1);
-  }, [q, sort, fetchResults]);
+    fetchResults(q, marque, sort, 1);
+  }, [q, marque, sort, fetchResults]);
 
   useEffect(() => {
-    if (page > 1) fetchResults(q, sort, page);
-  }, [page, q, sort, fetchResults]);
+    if (page > 1) fetchResults(q, marque, sort, page);
+  }, [page, q, marque, sort, fetchResults]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
@@ -73,10 +77,14 @@ function RechercheInner() {
           <h1 className="font-display text-base md:text-xl font-extrabold text-gray-900 flex items-center gap-2 flex-wrap">
             <Search size={18} className="text-brand-orange flex-shrink-0" />
             <span className="truncate">
-              {q ? <>Résultats pour &laquo;&nbsp;<span className="text-brand-orange">{q}</span>&nbsp;&raquo;</> : "Recherche"}
+              {marque
+                ? <>Produits <span className="text-brand-orange">{marque}</span></>
+                : q
+                ? <>Résultats pour &laquo;&nbsp;<span className="text-brand-orange">{q}</span>&nbsp;&raquo;</>
+                : "Recherche"}
             </span>
           </h1>
-          {!loading && q && (
+          {!loading && (q || marque) && (
             <p className="text-sm text-gray-500 mt-0.5 font-sans">
               {total} produit{total !== 1 ? "s" : ""} trouvé{total !== 1 ? "s" : ""}
             </p>
@@ -107,9 +115,9 @@ function RechercheInner() {
         <div className="text-center py-20">
           <Search size={48} className="mx-auto mb-4 text-gray-200" />
           <p className="font-display text-lg font-bold text-gray-500">
-            {q ? "Aucun produit trouvé" : "Entrez un terme de recherche"}
+            {q || marque ? "Aucun produit trouvé" : "Entrez un terme de recherche"}
           </p>
-          {q && (
+          {(q || marque) && (
             <p className="text-sm text-gray-400 mt-1 font-sans">
               Essayez avec d&apos;autres mots-clés ou parcourez les catégories
             </p>
