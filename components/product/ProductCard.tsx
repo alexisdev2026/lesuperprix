@@ -37,8 +37,7 @@ export default function ProductCard({ product, className }: ProductCardProps) {
     ? Math.round(((product.originalPrice! - product.price) / product.originalPrice!) * 100)
     : 0;
   const isOutOfStock = product.stock === 0;
-
-  const rating = product.avgRating ?? 0;
+  const rating       = product.avgRating ?? 0;
   const roundedRating = Math.round(rating);
 
   return (
@@ -46,66 +45,68 @@ export default function ProductCard({ product, className }: ProductCardProps) {
 
       {/* ── Image ── */}
       <div className="relative overflow-hidden bg-brand-cream aspect-[4/3]">
-        <Link href={`/produit/${product.slug}`} aria-label={product.name} className="absolute inset-0">
-          {!imgError && product.images[0] ? (
-            <img
-              src={product.images[0]}
-              alt={product.name}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              onError={() => setImgError(true)}
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              <div className="flex flex-col items-center gap-2">
-                <div className="w-16 h-16 rounded-2xl bg-white shadow-sm border border-gray-100 flex items-center justify-center">
-                  <span className="font-display font-extrabold text-2xl text-brand-navy/30">
-                    {product.name.charAt(0)}
-                  </span>
-                </div>
-                <Link
-                  href={`/recherche?marque=${encodeURIComponent(product.brand)}`}
-                  className="text-[10px] text-gray-400 uppercase tracking-widest font-sans hover:text-brand-orange transition-colors"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {product.brand}
-                </Link>
-              </div>
-            </div>
-          )}
-          <div className="absolute inset-0 bg-brand-navy/0 group-hover:bg-brand-navy/35 transition-all duration-300 flex items-end justify-center pb-3 pointer-events-none">
-            <span className="text-white text-xs font-bold font-sans px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-sm opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
-              Voir le produit →
-            </span>
-          </div>
-        </Link>
 
-        {/* Discount badge */}
+        {/* Lien couvrant toute la zone image — vide, sans block content */}
+        <Link
+          href={`/produit/${product.slug}`}
+          aria-label={product.name}
+          className="absolute inset-0 z-10"
+        />
+
+        {/* Image ou placeholder — frères du lien, pas enfants */}
+        {!imgError && product.images[0] ? (
+          <img
+            src={product.images[0]}
+            alt={product.name}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            onError={() => setImgError(true)}
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center">
+            <div className="flex flex-col items-center gap-2">
+              <div className="w-16 h-16 rounded-2xl bg-white shadow-sm border border-gray-100 flex items-center justify-center">
+                <span className="font-display font-extrabold text-2xl text-brand-navy/30">
+                  {product.name.charAt(0)}
+                </span>
+              </div>
+              <span className="text-[10px] text-gray-400 uppercase tracking-widest font-sans">
+                {product.brand}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* Hover overlay */}
+        <div className="absolute inset-0 bg-brand-navy/0 group-hover:bg-brand-navy/35 transition-all duration-300 flex items-end justify-center pb-3 pointer-events-none">
+          <span className="text-white text-xs font-bold font-sans px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-sm opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+            Voir le produit →
+          </span>
+        </div>
+
+        {/* Badges — z-20 pour passer au-dessus du lien */}
         {discountPct > 0 && (
-          <span className="absolute top-3 left-3 bg-red-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
+          <span className="absolute top-3 left-3 z-20 bg-red-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
             -{discountPct}%
           </span>
         )}
         {product.isFlashSale && !discountPct && (
-          <span className="absolute top-3 left-3 bg-brand-orange text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
+          <span className="absolute top-3 left-3 z-20 bg-brand-orange text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
             Flash
           </span>
         )}
 
-        {/* Wishlist */}
+        {/* Wishlist — z-20 pour passer au-dessus du lien */}
         <button
           onClick={() => toggle(product)}
           aria-label={isWished ? "Retirer des favoris" : "Ajouter aux favoris"}
-          className="absolute top-3 right-3 w-8 h-8 bg-white/90 backdrop-blur-sm rounded-full shadow-sm flex items-center justify-center hover:scale-110 transition-all"
+          className="absolute top-3 right-3 z-20 w-8 h-8 bg-white/90 backdrop-blur-sm rounded-full shadow-sm flex items-center justify-center hover:scale-110 transition-all"
         >
-          <HiHeart
-            size={15}
-            className={isWished ? "fill-red-500 text-red-500" : "text-gray-400"}
-          />
+          <HiHeart size={15} className={isWished ? "fill-red-500 text-red-500" : "text-gray-400"} />
         </button>
 
         {/* Flash timer */}
         {product.isFlashSale && countdown && countdown !== "Terminé" && (
-          <div className="absolute bottom-0 inset-x-0 bg-brand-navy/90 text-white text-[11px] font-bold py-1 text-center tracking-wide">
+          <div className="absolute bottom-0 inset-x-0 z-20 bg-brand-navy/90 text-white text-[11px] font-bold py-1 text-center tracking-wide">
             ⏱ {countdown}
           </div>
         )}
@@ -124,11 +125,9 @@ export default function ProductCard({ product, className }: ProductCardProps) {
           </Link>
         )}
 
-        {/* Name */}
-        <Link href={`/produit/${product.slug}`}>
-          <p className="text-sm font-semibold text-gray-800 line-clamp-2 font-sans leading-snug hover:text-brand-navy transition-colors">
-            {product.name}
-          </p>
+        {/* Name — <span> dans le Link, pas <p> */}
+        <Link href={`/produit/${product.slug}`} className="text-sm font-semibold text-gray-800 line-clamp-2 font-sans leading-snug hover:text-brand-navy transition-colors">
+          {product.name}
         </Link>
 
         {/* Stars */}

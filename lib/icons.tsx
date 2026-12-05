@@ -9,6 +9,7 @@ export type { IconType };
 export {
   HiExclamationTriangle  as AlertTriangle,
   HiArrowLeft            as ArrowLeft,
+  HiArrowRight           as ArrowRight,
   HiBanknotes            as Banknote,
   HiChartBar             as BarChart2,
   HiBell                 as Bell,

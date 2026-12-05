@@ -50,12 +50,17 @@ export default function CategoryGrid({ categories }: CategoryGridProps) {
         {categories.map((cat) => {
           const imgSrc = getImage(cat.slug);
           return (
-            <Link
+            <div
               key={cat.id}
-              href={`/categories/${cat.slug}`}
-              className="group flex-shrink-0 flex flex-col items-center gap-2.5 w-24 md:w-28"
+              className="relative group flex-shrink-0 flex flex-col items-center gap-2.5 w-24 md:w-28"
             >
-              {/* Carte */}
+              {/* Lien vide couvrant toute la carte — pas de block content dans <a> */}
+              <Link
+                href={`/categories/${cat.slug}`}
+                aria-label={cat.name}
+                className="absolute inset-0 z-10"
+              />
+              {/* Carte image */}
               <div className="w-full aspect-square rounded-2xl bg-white border border-gray-100 shadow-sm group-hover:shadow-md group-hover:border-brand-orange/40 transition-all duration-200 overflow-hidden">
                 {imgSrc ? (
                   <img
@@ -73,7 +78,7 @@ export default function CategoryGrid({ categories }: CategoryGridProps) {
               <p className="font-sans font-semibold text-xs text-gray-700 text-center leading-snug group-hover:text-brand-orange transition-colors line-clamp-2 w-full">
                 {cat.name}
               </p>
-            </Link>
+            </div>
           );
         })}
       </div>

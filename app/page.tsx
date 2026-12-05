@@ -1,12 +1,15 @@
+import { Suspense } from "react";
 import HeroSection from "@/components/home/HeroSection";
-import FlashSales from "@/components/home/FlashSales";
 import CategoryGrid from "@/components/home/CategoryGrid";
-import CategoryRow from "@/components/home/CategoryRow";
-import CashBanner from "@/components/home/CashBanner";
-import PromoBanner from "@/components/home/PromoBanner";
-import TrustBar from "@/components/home/TrustBar";
+import FlashSalesAsync from "@/components/home/FlashSalesAsync";
+import CategoryRowsAsync from "@/components/home/CategoryRowsAsync";
 import NewsletterForm from "@/components/home/NewsletterForm";
-import type { Banner, Category, Product } from "@/types";
+import {
+  FlashSalesSkeleton,
+  CategoryRowSkeleton,
+} from "@/components/ui/Skeleton";
+import type { Banner, Category } from "@/types";
+import { CATEGORIES as MOCK_CATEGORIES, BANNERS as MOCK_BANNERS } from "@/lib/mock-data";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
 
@@ -22,17 +25,13 @@ async function apiFetch<T>(path: string): Promise<T> {
 }
 
 export default async function HomePage() {
-  const [banners, categories, flashProducts] = await Promise.all([
+  const [apiBanners, apiCategories] = await Promise.all([
     apiFetch<Banner[]>("/banners"),
     apiFetch<Category[]>("/categories"),
-    apiFetch<Product[]>("/products/flash-sales"),
   ]);
 
-  const categoryProducts = await Promise.all(
-    categories.map((cat) =>
-      apiFetch<Product[]>(`/products?category=${cat.slug}&limit=6`)
-    )
-  );
+  const banners    = (apiBanners  as Banner[]  ).length > 0 ? (apiBanners   as Banner[]  ) : MOCK_BANNERS;
+  const categories = (apiCategories as Category[]).length > 0 ? (apiCategories as Category[]) : MOCK_CATEGORIES;
 
   const heroBanners = (banners as Banner[]).filter(
     (b) => b.type === "HERO" || b.type === "PROMO"
@@ -47,32 +46,25 @@ export default async function HomePage() {
       {/* 2 — Catégories */}
       <CategoryGrid categories={categories} />
 
-      {/* 3 — Ventes Flash / Meilleures ventes */}
-      <FlashSales products={flashProducts} />
+      {/* 3 — Ventes Flash — skeleton pendant le chargement */}
+      <Suspense fallback={<FlashSalesSkeleton />}>
+        <FlashSalesAsync />
+      </Suspense>
 
-      {/* 4 — Produits par catégorie */}
-      <div className="space-y-6">
-        {categories.map((cat, i) => (
-          <CategoryRow
-            key={cat.id}
-            name={cat.name}
-            slug={cat.slug}
-            icon={cat.icon}
-            products={categoryProducts[i] ?? []}
-          />
-        ))}
-      </div>
+      {/* 4 — Produits par catégorie (carousel promo injecté avant Mode Femme) */}
+      <Suspense
+        fallback={
+          <div className="space-y-6">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <CategoryRowSkeleton key={i} />
+            ))}
+          </div>
+        }
+      >
+        <CategoryRowsAsync categories={categories} />
+      </Suspense>
 
-      {/* 5 — Cash banner + trust */}
-      <CashBanner />
-
-      {/* 6 — Promo banner */}
-      <PromoBanner />
-
-      {/* 7 — Trust bar */}
-      <TrustBar />
-
-      {/* 8 — Newsletter */}
+      {/* 6 — Newsletter */}
       <NewsletterForm />
 
     </div>
