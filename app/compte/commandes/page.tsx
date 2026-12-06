@@ -84,7 +84,7 @@ export default function CommandesPage() {
       ) : (
         <div className="space-y-4">
           {filtered.map((order) => {
-            const s = STATUS_LABELS[order.status] ?? {
+            const s = STATUS_LABELS[order.status as Status] ?? {
               label: order.status,
               cls: "bg-gray-100 text-gray-600",
             };
