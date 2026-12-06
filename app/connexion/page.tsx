@@ -10,6 +10,7 @@ import { authApi } from "@/lib/api";
 import { User } from "@/types";
 import Button from "@/components/ui/Button";
 import { FormField, inputCls } from "@/components/ui/FormField";
+import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
 import AuthLayout from "@/components/layout/AuthLayout";
 
 const loginSchema = z.object({
@@ -73,7 +74,8 @@ function ConnexionForm() {
     try {
       const response = await authApi.login(result.data.email, result.data.password);
       setUser(response.user as User, response.accessToken, response.refreshToken);
-      router.push(redirect ?? "/compte");
+      // window.location force un rechargement complet pour garantir la bonne hydratation Zustand
+      window.location.href = redirect ?? redirectByRole(response.user.role);
     } catch {
       setApiError("Email ou mot de passe incorrect. Vérifiez vos informations.");
     } finally {
@@ -157,6 +159,18 @@ function ConnexionForm() {
               Se connecter
             </Button>
           </form>
+
+          {/* Séparateur Google */}
+          <div className="relative flex items-center gap-3">
+            <div className="flex-1 h-px bg-gray-200" />
+            <span className="text-xs text-gray-400 font-sans whitespace-nowrap">ou continuer avec</span>
+            <div className="flex-1 h-px bg-gray-200" />
+          </div>
+
+          <GoogleAuthButton
+            label="Se connecter avec Google"
+            redirectTo={redirect ?? "/compte"}
+          />
 
           {/* Cash reminder */}
           <div className="bg-[#E8F5E9] rounded-lg px-3 py-2.5 text-center">

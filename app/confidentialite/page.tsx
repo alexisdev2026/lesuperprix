@@ -12,7 +12,6 @@ export default function ConfidentialitePage() {
         <h1 className="font-display text-3xl md:text-4xl font-extrabold text-gray-900 mb-3">
           Politique de confidentialité
         </h1>
-        <p className="text-sm text-gray-400 font-sans">Dernière mise à jour : {lastUpdate}</p>
       </div>
 
       <div className="prose prose-gray max-w-none space-y-8 font-sans text-gray-700 text-[15px] leading-relaxed">
@@ -26,8 +25,8 @@ export default function ConfidentialitePage() {
           </p>
           <p className="mt-2">
             Contact :{" "}
-            <a href="mailto:contact@ofonanci.ci" className="text-brand-orange underline">
-              contact@ofonanci.ci
+            <a href="mailto:contact@lesuperprix.com" className="text-brand-orange underline">
+              contact@lesuperprix.com
             </a>
           </p>
         </section>
@@ -104,8 +103,8 @@ export default function ConfidentialitePage() {
           </ul>
           <p className="mt-2">
             Pour exercer vos droits :{" "}
-            <a href="mailto:contact@ofonanci.ci" className="text-brand-orange underline">
-              contact@ofonanci.ci
+            <a href="mailto:contact@lesuperprix.com" className="text-brand-orange underline">
+              contact@lesuperprix.com
             </a>
           </p>
         </section>
@@ -130,8 +129,8 @@ export default function ConfidentialitePage() {
           <h3 className="font-display font-bold text-gray-900 mb-2">Une question ?</h3>
           <p className="text-sm text-gray-600">
             Écrivez directement à{" "}
-            <a href="mailto:contact@ofonanci.ci" className="text-brand-orange font-semibold underline">
-              contact@ofonanci.ci
+            <a href="mailto:contact@lesuperprix.com" className="text-brand-orange font-semibold underline">
+              contact@lesuperprix.com
             </a>{" "}
             — je réponds sous 48h.
           </p>

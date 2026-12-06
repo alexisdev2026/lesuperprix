@@ -2,12 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { HiPhone } from "react-icons/hi2";
-import { FaFacebook, FaXTwitter, FaInstagram, FaWhatsapp, FaYoutube } from "react-icons/fa6";
+import { FaFacebook, FaWhatsapp, FaYoutube } from "react-icons/fa6";
 
 const SOCIAL = [
   { label: "Facebook",   href: "#", Icon: FaFacebook  },
-  { label: "Twitter / X",href: "#", Icon: FaXTwitter  },
-  { label: "Instagram",  href: "#", Icon: FaInstagram },
   { label: "WhatsApp",   href: "#", Icon: FaWhatsapp  },
   { label: "YouTube",    href: "#", Icon: FaYoutube   },
 ];
@@ -44,11 +42,11 @@ export default function Topbar() {
 
         {/* Left — contact */}
         <a
-          href="tel:+2250102030405"
+          href="tel:+2250709162396"
           className="hidden sm:flex items-center gap-1.5 text-white/80 hover:text-white transition-colors flex-shrink-0"
         >
           <HiPhone size={13} />
-          <span>Appelez-nous : +225 01 02 03 04</span>
+          <span>Appelez-nous : +225 07 09 16 23 96</span>
         </a>
 
         {/* Center — ticker animé */}

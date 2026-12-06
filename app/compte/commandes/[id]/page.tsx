@@ -127,7 +127,7 @@ export default function SuiviCommandePage({ params }: { params: { id: string } }
       </div>
 
       <Link
-        href="/aide"
+        href="/faq"
         className="block text-center text-sm text-brand-navy hover:underline"
       >
         Un problème ? Contacter le support →

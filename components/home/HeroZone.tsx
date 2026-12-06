@@ -154,7 +154,7 @@ export default function HeroZone({ banners, categories, promoBanners }: HeroZone
       <aside className="hidden lg:flex flex-col w-[190px] flex-shrink-0 gap-2 h-full">
 
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-          <Link href="/aide" className="flex items-start gap-2.5 px-3 py-3 hover:bg-gray-50 transition-colors border-b border-gray-100">
+          <Link href="/faq" className="flex items-start gap-2.5 px-3 py-3 hover:bg-gray-50 transition-colors border-b border-gray-100">
             <span className="w-8 h-8 rounded-lg bg-brand-navy/10 flex items-center justify-center flex-shrink-0">
               <HiQuestionMarkCircle size={16} className="text-brand-orange" />
             </span>

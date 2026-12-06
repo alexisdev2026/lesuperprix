@@ -1,11 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ShoppingBag } from "@/lib/icons";
 import { formatFCFA } from "@/lib/utils";
-import { useAuthStore } from "@/store/auth";
-import { ordersApi } from "@/lib/api";
+import { MOCK_ORDERS } from "@/lib/mock-data";
 
 type Status =
   | "PENDING_CASH"
@@ -14,14 +13,6 @@ type Status =
   | "SHIPPED"
   | "DELIVERED"
   | "CANCELLED";
-
-interface Order {
-  id: string;
-  createdAt: string;
-  items: { product: { name: string } }[];
-  total: number;
-  status: Status;
-}
 
 const STATUS_LABELS: Record<Status, { label: string; cls: string }> = {
   PENDING_CASH: { label: "En attente", cls: "bg-gray-100 text-gray-600" },
@@ -48,27 +39,8 @@ const FILTERS = [
 type FilterKey = (typeof FILTERS)[number]["key"];
 
 export default function CommandesPage() {
-  const token = useAuthStore((s) => s.token);
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [filter, setFilter] = useState<FilterKey>("all");
-
-  useEffect(() => {
-    if (!token) { setLoading(false); return; }
-    ordersApi
-      .list(token)
-      .then((res) => setOrders((res as { data: Order[] }).data ?? []))
-      .catch(() => setError("Impossible de charger les commandes. Vérifiez votre connexion."))
-      .finally(() => setLoading(false));
-  }, [token]);
-
-  if (loading)
-    return (
-      <div className="p-8 text-center text-gray-400">Chargement...</div>
-    );
-  if (error)
-    return <div className="p-8 text-center text-red-500">{error}</div>;
+  const orders = MOCK_ORDERS;
 
   const filtered = orders.filter((o) => {
     if (filter === "active")

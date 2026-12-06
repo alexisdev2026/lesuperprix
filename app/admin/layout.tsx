@@ -50,18 +50,28 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const { user, logout, isAuthenticated } = useAuthStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
+    // Attend que Zustand persist ait chargé localStorage
+    const unsub = useAuthStore.persist.onFinishHydration(() => setHydrated(true));
+    if (useAuthStore.persist.hasHydrated()) setHydrated(true);
+    return unsub;
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
     if (!isAuthenticated() || user?.role !== "ADMIN") {
       router.replace("/connexion");
     }
-  }, [isAuthenticated, user, router]);
+  }, [hydrated, isAuthenticated, user, router]);
 
   // Fermer le drawer quand on change de page
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [pathname]);
 
+  if (!hydrated) return null;
   if (!isAuthenticated() || user?.role !== "ADMIN") return null;
 
   const isActive = (href: string, exact: boolean) =>

@@ -47,48 +47,44 @@ export default function FlashBar() {
         }}
       />
 
-      <div className="max-w-[1400px] mx-auto px-4 md:px-8 h-10 flex items-center justify-between gap-3">
-        {/* Left pulse dot */}
-        <span className="hidden sm:flex items-center gap-2 flex-shrink-0 text-xs font-bold uppercase tracking-wider text-white/80">
-          <span className="w-2 h-2 rounded-full bg-white animate-ping" />
-          En direct
-        </span>
+      <div className="max-w-[1400px] mx-auto px-3 md:px-8 h-9 sm:h-10 flex items-center justify-between gap-2">
 
-        {/* Center message */}
-        <div className="flex-1 flex items-center justify-center gap-2 md:gap-4 text-xs sm:text-sm font-bold text-center flex-wrap">
-          <span className="font-display font-extrabold text-sm sm:text-base">
+        {/* Left — pulse + label (desktop) / label court (mobile) */}
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0 min-w-0">
+          <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping flex-shrink-0" />
+          {/* Mobile : texte court */}
+          <span className="sm:hidden font-display font-extrabold text-xs truncate">
+            ⚡ Flash -50%
+          </span>
+          {/* Desktop : texte complet */}
+          <span className="hidden sm:inline font-display font-extrabold text-sm md:text-base whitespace-nowrap">
             Ventes Flash — Jusqu&apos;à -50%
           </span>
-          <span className="hidden sm:inline text-white/60">·</span>
-          {countdown && (
-            <span className="bg-white/20 rounded-lg px-2.5 py-0.5 font-display font-extrabold tabular-nums text-sm tracking-widest">
-              {countdown}
-            </span>
-          )}
-          <span className="hidden md:inline text-white/60">·</span>
-          <Link
-            href="/ventes-flash"
-            className="hidden md:inline-flex items-center gap-1.5 bg-white text-brand-orange font-extrabold text-xs px-4 py-1.5 rounded-full hover:bg-orange-50 transition-colors shadow-sm"
-          >
-            Commander maintenant
-            <HiArrowRight size={12} />
-          </Link>
         </div>
 
-        {/* Right — CTA mobile + close */}
-        <div className="flex items-center gap-2 flex-shrink-0">
+        {/* Center — countdown */}
+        {countdown && (
+          <span className="bg-white/20 rounded-lg px-2 sm:px-2.5 py-0.5 font-display font-extrabold tabular-nums text-xs sm:text-sm tracking-widest flex-shrink-0">
+            {countdown}
+          </span>
+        )}
+
+        {/* Right — CTA + close */}
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
           <Link
             href="/ventes-flash"
-            className="md:hidden bg-white text-brand-orange font-extrabold text-xs px-3 py-1.5 rounded-full hover:bg-orange-50 transition-colors"
+            className="bg-white text-brand-orange font-extrabold text-[11px] sm:text-xs px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-full hover:bg-orange-50 transition-colors shadow-sm whitespace-nowrap inline-flex items-center gap-1"
           >
-            Voir
+            <span className="hidden sm:inline">Commander maintenant</span>
+            <span className="sm:hidden">Voir</span>
+            <HiArrowRight size={11} />
           </Link>
           <button
             onClick={() => setVisible(false)}
             aria-label="Fermer la bannière"
-            className="w-6 h-6 rounded-full bg-white/15 hover:bg-white/30 flex items-center justify-center transition-colors"
+            className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white/15 hover:bg-white/30 flex items-center justify-center transition-colors flex-shrink-0"
           >
-            <HiXMark size={14} />
+            <HiXMark size={12} />
           </button>
         </div>
       </div>

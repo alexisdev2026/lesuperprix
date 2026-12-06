@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Nunito, Outfit } from "next/font/google";
 import "./globals.css";
 import ConditionalLayout from "@/components/layout/ConditionalLayout";
+import GoogleProvider from "@/components/layout/GoogleProvider";
 import ToastContainer from "@/components/ui/ToastContainer";
 
 const nunito = Nunito({
@@ -33,8 +34,10 @@ export default function RootLayout({
       <body
         className={`${nunito.variable} ${outfit.variable} font-sans antialiased bg-[#F7F7F5] text-gray-900`}
       >
-        <ConditionalLayout>{children}</ConditionalLayout>
-        <ToastContainer />
+        <GoogleProvider>
+          <ConditionalLayout>{children}</ConditionalLayout>
+          <ToastContainer />
+        </GoogleProvider>
       </body>
     </html>
   );

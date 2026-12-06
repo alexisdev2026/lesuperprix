@@ -366,7 +366,7 @@ export default function Header() {
               {[
                 { href: "/",             label: "Accueil" },
                 { href: "/recherche",    label: "Boutique" },
-                { href: "/ventes-flash", label: "⚡ Ventes Flash" },
+                { href: "/ventes-flash", label: "Ventes Flash" },
                 { href: "/apropos",      label: "À propos" },
                 { href: "/contact",      label: "Contact" },
               ].map((item) => (

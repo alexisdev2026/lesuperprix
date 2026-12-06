@@ -1,4 +1,18 @@
-import { Product, Category, Banner } from "@/types";
+import { Product, Category, Banner, OrderStatus } from "@/types";
+
+export interface MockOrder {
+  id: string;
+  createdAt: string;
+  items: { product: { name: string } }[];
+  total: number;
+  status: OrderStatus;
+}
+
+export const MOCK_ORDERS: MockOrder[] = [
+  { id: "OFO-001", createdAt: "2026-05-20T10:00:00Z", items: [{ product: { name: "Tecno Spark 20 Pro" } }, { product: { name: "Sac à Main Cuir" } }], total: 97500, status: "DELIVERED" },
+  { id: "OFO-002", createdAt: "2026-05-25T14:30:00Z", items: [{ product: { name: "Ventilateur de Table 40cm" } }], total: 18500, status: "SHIPPED" },
+  { id: "OFO-003", createdAt: "2026-05-27T09:15:00Z", items: [{ product: { name: "Itel A70 — 128 Go" } }], total: 50500, status: "CONFIRMED" },
+];
 
 export const CATEGORIES: Category[] = [
   { id: "1",  name: "Smartphones",        slug: "telephones",     icon: "smartphone",    productCount: 142 },

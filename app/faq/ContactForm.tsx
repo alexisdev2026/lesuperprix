@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { z } from "zod";
-import { MessageCircle, Send, CheckCircle } from "@/lib/icons";
+import { Send, CheckCircle } from "@/lib/icons";
 import Button from "@/components/ui/Button";
 import { FormField, IconInput, SelectInput, inputCls, textareaCls } from "@/components/ui/FormField";
 import { contactApi } from "@/lib/api";
@@ -148,10 +148,6 @@ export default function ContactForm() {
         </Button>
       </form>
 
-      <div className="flex items-center gap-3 p-4 bg-green-50 border border-green-100 rounded-xl text-sm text-green-800">
-        <MessageCircle className="w-5 h-5 shrink-0 text-green-600" />
-        <span>Ou contactez-nous par WhatsApp : <strong>+225 01 02 03 04 05</strong></span>
-      </div>
     </div>
   );
 }

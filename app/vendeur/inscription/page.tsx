@@ -483,7 +483,7 @@ export default function VendeurInscriptionPage() {
                   />
                   <span className="text-sm text-gray-700">
                     J'accepte les{" "}
-                    <Link href="/aide" className="text-brand-orange underline">
+                    <Link href="/faq" className="text-brand-orange underline">
                       conditions générales de vente Le Super Prix
                     </Link>
                   </span>

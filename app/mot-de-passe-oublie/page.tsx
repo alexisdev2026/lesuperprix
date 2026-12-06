@@ -17,7 +17,7 @@ export default function MotDePasseOubliePage() {
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const result = schema.safeParse({ email });
     if (!result.success) {
@@ -26,10 +26,16 @@ export default function MotDePasseOubliePage() {
     }
     setError("");
     setLoading(true);
-    setTimeout(() => {
+    try {
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api"}/auth/reset-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+    } finally {
       setLoading(false);
       setSent(true);
-    }, 1000);
+    }
   };
 
   return (

@@ -76,7 +76,7 @@ export default function ChatWidget() {
         setMode("unavailable");
         setMessages((prev) => [
           ...prev,
-          makeMsg("system", "Aucun conseiller disponible pour le moment. Réessayez plus tard ou écrivez-nous à serviceClient@ofonanci.ci"),
+          makeMsg("system", "Aucun conseiller disponible pour le moment. Réessayez plus tard ou écrivez-nous à contact@lesuperprix.com"),
         ]);
       }
     }, 6000);
@@ -117,7 +117,7 @@ export default function ChatWidget() {
       setMode("unavailable");
       setMessages((prev) => [
         ...prev,
-        makeMsg("system", "Impossible de joindre un conseiller. Écrivez-nous à serviceClient@ofonanci.ci"),
+        makeMsg("system", "Impossible de joindre un conseiller. Écrivez-nous à contact@lesuperprix.com"),
       ]);
     });
   }, [token, user?.id, user?.name]);

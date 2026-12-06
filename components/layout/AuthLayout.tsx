@@ -87,7 +87,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       </div>
 
       {/* ── Right form panel ── */}
-      <div className="flex-1 flex flex-col items-center justify-center bg-[#F7F7F5] px-6 py-12">
+      <div className="flex-1 flex flex-col items-center justify-center bg-gray-100 px-6 py-12">
         {/* Mobile logo */}
         <Link href="/" className="lg:hidden flex items-center gap-2.5 mb-8">
           <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -102,6 +102,11 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
 
         <div className="w-full max-w-[420px]">
           {children}
+          <p className="mt-5 text-center">
+            <Link href="/" className="text-xs font-sans text-gray-400 hover:text-brand-navy transition-colors inline-flex items-center gap-1">
+              ← Retour à l&apos;accueil
+            </Link>
+          </p>
         </div>
       </div>
     </div>

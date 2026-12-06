@@ -11,6 +11,7 @@ import { User } from "@/types";
 import Button from "@/components/ui/Button";
 import { FormField, inputCls } from "@/components/ui/FormField";
 import AuthLayout from "@/components/layout/AuthLayout";
+import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
 
 const registerSchema = z
   .object({
@@ -237,6 +238,18 @@ function InscriptionForm() {
               Créer mon compte
             </Button>
           </form>
+
+          {/* Séparateur Google */}
+          <div className="relative flex items-center gap-3">
+            <div className="flex-1 h-px bg-gray-200" />
+            <span className="text-xs text-gray-400 font-sans whitespace-nowrap">ou continuer avec</span>
+            <div className="flex-1 h-px bg-gray-200" />
+          </div>
+
+          <GoogleAuthButton
+            label="S'inscrire avec Google"
+            redirectTo={redirect ?? "/compte"}
+          />
 
           <div className="bg-[#E8F5E9] border border-green-100 rounded-xl px-4 py-3 text-center">
             <p className="text-xs text-[#1B5E20] font-semibold font-sans">

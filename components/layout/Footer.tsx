@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { HiArrowRight, HiPhone, HiCheckCircle } from "react-icons/hi2";
-import { FaFacebook, FaInstagram, FaTiktok, FaYoutube } from "react-icons/fa6";
+import { FaFacebook, FaTiktok, FaYoutube } from "react-icons/fa6";
 import { newsletterApi } from "@/lib/api";
 
 const USEFUL_LINKS = [
@@ -16,7 +16,6 @@ const USEFUL_LINKS = [
 
 const SOCIAL = [
   { label: "Facebook",  href: "#", Icon: FaFacebook  },
-  { label: "Instagram", href: "#", Icon: FaInstagram },
   { label: "TikTok",    href: "#", Icon: FaTiktok    },
   { label: "YouTube",   href: "#", Icon: FaYoutube   },
 ];
@@ -95,7 +94,7 @@ export default function Footer() {
               <p>Lun – Sam : 8h à 20h</p>
               <a href="tel:+22501020304" className="flex items-center gap-1.5 hover:text-white/70 transition-colors">
                 <HiPhone size={13} />
-                +225 01 02 03 04 05
+                +225 07 09 16 23 96
               </a>
             </div>
           </div>
@@ -145,7 +144,7 @@ export default function Footer() {
         <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/30 font-sans">
           <p>&copy; {new Date().getFullYear()} Le Super Prix. Tous droits réservés.</p>
           <div className="flex items-center gap-4">
-            <Link href="/aide" className="hover:text-white/60 transition-colors">Conditions générales</Link>
+            <Link href="/faq" className="hover:text-white/60 transition-colors">Conditions générales</Link>
             <span className="text-white/15">|</span>
             <Link href="/confidentialite" className="hover:text-white/60 transition-colors">Politique de confidentialité</Link>
           </div>

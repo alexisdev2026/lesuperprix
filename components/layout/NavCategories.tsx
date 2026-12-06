@@ -104,10 +104,10 @@ export default function NavCategories() {
             );
           })}
           <Link
-            href="/aide"
+            href="/faq"
             className="flex items-center gap-1 md:gap-1.5 px-3 md:px-4 py-2 md:py-2.5 text-xs md:text-sm font-medium whitespace-nowrap text-white/50 hover:text-white border-b-2 border-transparent transition-colors flex-shrink-0 ml-auto"
           >
-            Aide
+            FAQ
           </Link>
         </div>
 

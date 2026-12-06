@@ -58,12 +58,6 @@ const VALUES = [
   },
 ];
 
-const STEPS = [
-  { emoji: "💡", year: "2024", title: "L'idée", text: "Frustration face à l'impossibilité de commander en ligne sans carte bancaire." },
-  { emoji: "🔨", year: "2025", title: "Le développement", text: "Développement du frontend, du backend et de l'application mobile." },
-  { emoji: "🚀", year: "2026", title: "Le lancement", text: "Lancement officiel à Abidjan avec les premiers vendeurs partenaires." },
-  { emoji: "🌍", year: "Demain", title: "L'expansion", text: "Extension vers Bouaké, Yamoussoukro et les villes secondaires de CI." },
-];
 
 export default function AProposPage() {
   return (
@@ -160,37 +154,6 @@ export default function AProposPage() {
                 <p className="text-sm text-gray-500 leading-relaxed font-sans">{v.description}</p>
               </div>
             ))}
-          </div>
-        </section>
-
-        {/* Timeline */}
-        <section>
-          <div className="text-center mb-8">
-            <span className="text-xs font-bold text-brand-orange uppercase tracking-widest font-sans">— Notre histoire</span>
-            <h2 className="font-display text-2xl md:text-3xl font-extrabold text-gray-900 mt-2">
-              La naissance d'un projet
-            </h2>
-          </div>
-          <div className="relative">
-            <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-gradient-to-b from-brand-orange via-brand-navy to-gray-200 hidden sm:block" />
-            <div className="space-y-4">
-              {STEPS.map((s, i) => (
-                <div key={i} className="flex gap-5 items-start">
-                  <div className="relative flex-shrink-0">
-                    <div className="w-12 h-12 rounded-2xl bg-white border-2 border-gray-100 flex items-center justify-center text-xl shadow-sm z-10 relative">
-                      {s.emoji}
-                    </div>
-                  </div>
-                  <div className="bg-white border border-gray-100 rounded-2xl p-4 flex-1 hover:shadow-sm transition-shadow">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs font-bold text-brand-orange font-sans">{s.year}</span>
-                      <h3 className="font-display font-bold text-gray-900">{s.title}</h3>
-                    </div>
-                    <p className="text-sm text-gray-500 font-sans">{s.text}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
         </section>
 

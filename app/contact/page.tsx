@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Mail, MessageCircle, Clock, Phone, MapPin, ArrowRight } from "@/lib/icons";
-import ContactForm from "@/app/aide/ContactForm";
+import ContactForm from "@/app/faq/ContactForm";
 
 export const metadata = {
   title: "Contact — Le Super Prix",
@@ -11,9 +11,9 @@ const CHANNELS = [
   {
     icon: Mail,
     label: "Email",
-    value: "contact@lesuperprix.ci",
+    value: "contact@lesuperprix.com",
     note: "Réponse garantie sous 48h",
-    href: "mailto:contact@lesuperprix.ci",
+    href: "mailto:contact@lesuperprix.com",
     accent: "bg-blue-50 border-blue-100 text-blue-600",
     dot: "bg-blue-500",
   },
@@ -76,7 +76,7 @@ export default function ContactPage() {
             {TOPICS.map((t) => (
               <Link
                 key={t.label}
-                href={`/aide?q=${encodeURIComponent(t.label)}`}
+                href={`/faq?q=${encodeURIComponent(t.label)}`}
                 className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-gray-50 hover:bg-brand-orange/5 hover:border-brand-orange/20 border border-transparent transition-all group"
               >
                 <span className="text-lg">{t.icon}</span>
@@ -88,7 +88,7 @@ export default function ContactPage() {
           </div>
           <div className="mt-3 pt-3 border-t border-gray-100">
             <Link
-              href="/aide"
+              href="/faq"
               className="inline-flex items-center gap-1 text-xs text-brand-orange font-semibold hover:underline font-sans"
             >
               Voir toute la FAQ
