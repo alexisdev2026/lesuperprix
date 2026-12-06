@@ -49,13 +49,6 @@ const VALUES = [
     color: "bg-emerald-50 text-emerald-600",
     border: "border-emerald-100",
   },
-  {
-    icon:  Code,
-    title: "Projet indépendant",
-    description: "Développé par un développeur ivoirien. Chaque retour utilisateur compte et améliore la plateforme.",
-    color: "bg-gray-100 text-gray-600",
-    border: "border-gray-200",
-  },
 ];
 
 
@@ -154,33 +147,6 @@ export default function AProposPage() {
                 <p className="text-sm text-gray-500 leading-relaxed font-sans">{v.description}</p>
               </div>
             ))}
-          </div>
-        </section>
-
-        {/* Équipe / solo */}
-        <section className="bg-white border border-gray-100 rounded-3xl p-7 md:p-10 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-brand-orange/10 flex items-center justify-center mx-auto mb-4">
-            <Users size={28} className="text-brand-orange" />
-          </div>
-          <h2 className="font-display text-xl font-extrabold text-gray-900 mb-2">Un projet ivoirien indépendant</h2>
-          <p className="text-sm text-gray-500 max-w-xl mx-auto leading-relaxed font-sans mb-6">
-            Le Super Prix est développé de A à Z par un développeur ivoirien.
-            Chaque achat, chaque retour et chaque suggestion contribue directement
-            à améliorer la plateforme pour toute la communauté.
-          </p>
-          <div className="flex items-center justify-center gap-6 flex-wrap text-sm text-gray-400 font-sans">
-            <div className="flex items-center gap-1.5">
-              <Package size={15} className="text-brand-orange" />
-              <span>Stack moderne</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Star size={15} className="text-brand-orange" />
-              <span>UX pensée pour CI</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <ShieldCheck size={15} className="text-brand-orange" />
-              <span>Données sécurisées</span>
-            </div>
           </div>
         </section>
 
