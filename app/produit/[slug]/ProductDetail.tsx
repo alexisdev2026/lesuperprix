@@ -26,7 +26,8 @@ import StarRating from "@/components/ui/StarRating";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import ProductCard from "@/components/product/ProductCard";
-import { FormField, inputCls, textareaCls } from "@/components/ui/FormField";
+import { FormField, textareaCls } from "@/components/ui/FormField";
+import { reviewsApi } from "@/lib/api";
 
 interface Props {
   product: Product;
@@ -49,26 +50,37 @@ export default function ProductDetail({ product, similar }: Props) {
 
   // Review form state
   const user = useAuthStore((s) => s.user);
+  const token = useAuthStore((s) => s.token);
   const [reviewRating, setReviewRating] = useState(0);
   const [reviewHover, setReviewHover] = useState(0);
-  const [reviewName, setReviewName] = useState("");
   const [reviewComment, setReviewComment] = useState("");
-  const [reviewErrors, setReviewErrors] = useState<{ rating?: string; name?: string; comment?: string }>({});
+  const [reviewErrors, setReviewErrors] = useState<{ rating?: string; comment?: string; submit?: string }>({});
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
   const [reviewLoading, setReviewLoading] = useState(false);
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!token) return;
     const errs: typeof reviewErrors = {};
     if (!reviewRating) errs.rating = "Sélectionnez une note";
-    if (!user && reviewName.trim().length < 2) errs.name = "Entrez votre prénom (2 caractères min.)";
     if (reviewComment.trim().length < 10) errs.comment = "Le commentaire doit faire au moins 10 caractères";
     if (Object.keys(errs).length) { setReviewErrors(errs); return; }
     setReviewErrors({});
     setReviewLoading(true);
-    await new Promise((r) => setTimeout(r, 800));
-    setReviewLoading(false);
-    setReviewSubmitted(true);
+    try {
+      await reviewsApi.create(token, {
+        productId: product.id,
+        rating: reviewRating,
+        comment: reviewComment.trim(),
+      });
+      setReviewSubmitted(true);
+    } catch (err) {
+      setReviewErrors({
+        submit: err instanceof Error ? err.message : "Impossible de publier l'avis",
+      });
+    } finally {
+      setReviewLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -674,11 +686,24 @@ export default function ProductDetail({ product, similar }: Props) {
                   <p className="font-display font-bold text-gray-900">Merci pour votre avis !</p>
                   <p className="text-sm text-gray-500">Il sera publié après vérification.</p>
                   <button
-                    onClick={() => { setReviewSubmitted(false); setReviewRating(0); setReviewComment(""); setReviewName(""); }}
+                    onClick={() => { setReviewSubmitted(false); setReviewRating(0); setReviewComment(""); }}
                     className="text-sm text-brand-orange font-semibold hover:underline"
                   >
                     Laisser un autre avis
                   </button>
+                </div>
+              ) : !user || !token ? (
+                <div className="py-6 text-center bg-gray-50 border border-gray-100 rounded-xl">
+                  <p className="text-sm text-gray-600 font-sans mb-3">
+                    Connectez-vous pour laisser un avis sur ce produit.
+                  </p>
+                  <Link
+                    href={`/connexion?redirect=/produit/${product.slug}`}
+                    className="inline-flex items-center gap-1.5 text-sm text-brand-orange font-semibold hover:underline"
+                  >
+                    Se connecter
+                    <ChevronRight size={14} />
+                  </Link>
                 </div>
               ) : (
                 <form onSubmit={handleReviewSubmit} noValidate className="space-y-5">
@@ -720,20 +745,6 @@ export default function ProductDetail({ product, similar }: Props) {
                     )}
                   </div>
 
-                  {/* Name (only if not logged in) */}
-                  {!user && (
-                    <FormField label="Votre prénom" error={reviewErrors.name} required htmlFor="review-name">
-                      <input
-                        id="review-name"
-                        value={reviewName}
-                        onChange={(e) => { setReviewName(e.target.value); if (reviewErrors.name) setReviewErrors((p) => ({ ...p, name: undefined })); }}
-                        placeholder="Kouamé"
-                        autoComplete="given-name"
-                        className={inputCls(reviewErrors.name)}
-                      />
-                    </FormField>
-                  )}
-
                   {/* Comment */}
                   <FormField
                     label="Votre commentaire"
@@ -751,6 +762,10 @@ export default function ProductDetail({ product, similar }: Props) {
                       className={textareaCls(reviewErrors.comment)}
                     />
                   </FormField>
+
+                  {reviewErrors.submit && (
+                    <p className="text-sm text-red-500 font-sans" role="alert">{reviewErrors.submit}</p>
+                  )}
 
                   <Button type="submit" variant="primary" size="md" loading={reviewLoading} className="w-full sm:w-auto">
                     <Star size={16} />

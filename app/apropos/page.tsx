@@ -7,9 +7,9 @@ export const metadata = {
 };
 
 const STATS = [
-  { value: "10 000+", label: "Clients satisfaits" },
-  { value: "500+",    label: "Vendeurs actifs" },
-  { value: "14",      label: "Communes desservies" },
+  { value: "Cash",    label: "Paiement à la livraison" },
+  { value: "0 F",     label: "Paiement en ligne" },
+  { value: "7j/7",    label: "Service client" },
   { value: "24–48h",  label: "Délai de livraison" },
 ];
 

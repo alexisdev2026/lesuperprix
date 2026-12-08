@@ -3,7 +3,6 @@ const MESSAGES = [
   "Ventes Flash jusqu'à -50% aujourd'hui",
   "Commandez maintenant, payez quand le livreur arrive",
   "Livraison express Abidjan en 24–48h",
-  "+10 000 clients satisfaits en Côte d'Ivoire",
 ];
 
 export default function TickerBanner() {

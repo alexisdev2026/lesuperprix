@@ -9,9 +9,9 @@ const FEATURES = [
 ];
 
 const STATS = [
-  { value: "1 000+", label: "Produits" },
-  { value: "35+",    label: "Catégories" },
+  { value: "Cash",   label: "À la livraison" },
   { value: "24h",    label: "Livraison" },
+  { value: "7j/7",   label: "Service client" },
 ];
 
 export default function AuthLayout({ children }: { children: ReactNode }) {

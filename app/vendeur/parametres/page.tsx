@@ -7,6 +7,7 @@ import Button from "@/components/ui/Button";
 import { useAuthStore } from "@/store/auth";
 import { useToastStore } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { vendorsApi } from "@/lib/api";
 import type { Category } from "@/types";
 
 const shopSchema = z.object({
@@ -31,9 +32,18 @@ const INPUT_CLS = (err?: string) =>
   );
 
 export default function VendeurParametresPage() {
-  const { user } = useAuthStore();
+  const { user, token } = useAuthStore();
   const { show } = useToastStore();
   const [categories, setCategories] = useState<Category[]>([]);
+
+  const [form, setForm] = useState<ShopForm>({
+    shopName: "",
+    description: "",
+    category: "",
+    city: "",
+    phone: "",
+    email: user?.email ?? "",
+  });
 
   useEffect(() => {
     const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
@@ -43,14 +53,29 @@ export default function VendeurParametresPage() {
       .catch(() => {});
   }, []);
 
-  const [form, setForm] = useState<ShopForm>({
-    shopName: user?.name ?? "Tech Abidjan Pro",
-    description: "Votre spécialiste en électronique et accessoires à Abidjan.",
-    category: "Électronique",
-    city: "Abidjan",
-    phone: "+225 07 00 00 00",
-    email: user?.email ?? "boutique@example.ci",
-  });
+  // Pré-remplissage avec les vraies infos de la boutique
+  useEffect(() => {
+    if (!token) return;
+    vendorsApi
+      .me(token)
+      .then((res) => {
+        const raw = res as { data?: Record<string, unknown> } & Record<string, unknown>;
+        const v = (raw.data ?? raw) as Record<string, unknown>;
+        const str = (...keys: string[]) => {
+          for (const k of keys) if (typeof v[k] === "string") return v[k] as string;
+          return "";
+        };
+        setForm((prev) => ({
+          shopName:    str("shopName", "name") || prev.shopName,
+          description: str("description", "shopDescription") || prev.description,
+          category:    str("category", "mainCategory") || prev.category,
+          city:        str("city") || prev.city,
+          phone:       str("phone") || prev.phone,
+          email:       str("email") || prev.email,
+        }));
+      })
+      .catch(() => {});
+  }, [token]);
   const [errors, setErrors] = useState<ShopErrors>({});
   const [saving, setSaving] = useState(false);
 
@@ -77,10 +102,16 @@ export default function VendeurParametresPage() {
       setErrors(errs);
       return;
     }
+    if (!token) return;
     setSaving(true);
-    await new Promise((r) => setTimeout(r, 800));
-    setSaving(false);
-    show("Paramètres enregistrés", "success");
+    try {
+      await vendorsApi.updateMe(token, result.data);
+      show("Paramètres enregistrés", "success");
+    } catch (err) {
+      show(err instanceof Error ? err.message : "Impossible d'enregistrer les paramètres", "error");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
