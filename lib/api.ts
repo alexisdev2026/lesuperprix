@@ -1,7 +1,23 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
+const TIMEOUT_MS = 10_000;
+
+async function fetchWithTimeout(url: string, options?: RequestInit): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } catch (err) {
+    if ((err as Error).name === "AbortError") {
+      throw new Error("La requête a expiré. Veuillez réessayer.");
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 async function request<T>(path: string, options?: RequestInit, isRetry = false): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await fetchWithTimeout(`${API_BASE}${path}`, {
     ...options,
     headers: { "Content-Type": "application/json", ...options?.headers },
   });
@@ -11,7 +27,7 @@ async function request<T>(path: string, options?: RequestInit, isRetry = false):
     const store = useAuthStore.getState();
     if (store.refreshToken) {
       try {
-        const refreshRes = await fetch(`${API_BASE}/auth/refresh`, {
+        const refreshRes = await fetchWithTimeout(`${API_BASE}/auth/refresh`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ refreshToken: store.refreshToken }),

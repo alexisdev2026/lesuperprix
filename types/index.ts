@@ -68,9 +68,9 @@ export interface User {
 }
 
 export type OrderStatus =
-  | "PENDING" | "CONFIRMED" | "PROCESSING"
+  | "PENDING_CASH" | "CONFIRMED" | "PROCESSING"
   | "SHIPPED" | "DELIVERED" | "CANCELLED"
-  | "RETURN_REQUESTED" | "REFUNDED";
+  | "RETURN_REQUESTED" | "CASH_REFUNDED";
 
 export interface OrderItem {
   product: Product;

@@ -36,6 +36,9 @@ export const useAuthStore = create<AuthStore>()(
 
       isAuthenticated: () => !!get().token && !!get().user,
     }),
-    { name: "ofonanci-auth" }
+    {
+      name: "ofonanci-auth",
+      partialize: (state) => ({ user: state.user, token: state.token }),
+    }
   )
 );

@@ -2,18 +2,12 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { z } from "zod";
 import { ShoppingBag } from "@/lib/icons";
 import { formatFCFA } from "@/lib/utils";
 import { ordersApi } from "@/lib/api";
 import { useAuthStore } from "@/store/auth";
-
-type Status =
-  | "PENDING_CASH"
-  | "CONFIRMED"
-  | "PROCESSING"
-  | "SHIPPED"
-  | "DELIVERED"
-  | "CANCELLED";
+import type { OrderStatus } from "@/types";
 
 interface OrderItem {
   product?: { name?: string };
@@ -24,23 +18,39 @@ interface Order {
   createdAt: string;
   items: OrderItem[];
   total: number;
-  status: Status;
+  status: OrderStatus;
 }
 
-const STATUS_LABELS: Record<Status, { label: string; cls: string }> = {
-  PENDING_CASH: { label: "En attente",      cls: "bg-gray-100 text-gray-600" },
-  CONFIRMED:    { label: "Confirmee",        cls: "bg-blue-100 text-blue-700" },
-  PROCESSING:   { label: "En preparation",   cls: "bg-amber-100 text-amber-700" },
-  SHIPPED:      { label: "En livraison",     cls: "bg-brand-navy/10 text-brand-navy" },
-  DELIVERED:    { label: "Livree",           cls: "bg-green-100 text-green-700" },
-  CANCELLED:    { label: "Annulee",          cls: "bg-red-100 text-red-600" },
+const OrderSchema = z.object({
+  id: z.string(),
+  createdAt: z.string(),
+  items: z.array(
+    z.object({ product: z.object({ name: z.string().optional() }).optional() })
+  ),
+  total: z.number(),
+  status: z.enum([
+    "PENDING_CASH", "CONFIRMED", "PROCESSING", "SHIPPED",
+    "DELIVERED", "CANCELLED", "RETURN_REQUESTED", "CASH_REFUNDED",
+  ]),
+});
+const ListResponseSchema = z.object({ data: z.array(OrderSchema) });
+
+const STATUS_LABELS: Record<OrderStatus, { label: string; cls: string }> = {
+  PENDING_CASH:     { label: "En attente",      cls: "bg-gray-100 text-gray-600" },
+  CONFIRMED:        { label: "Confirmée",        cls: "bg-blue-100 text-blue-700" },
+  PROCESSING:       { label: "En préparation",   cls: "bg-amber-100 text-amber-700" },
+  SHIPPED:          { label: "En livraison",     cls: "bg-brand-navy/10 text-brand-navy" },
+  DELIVERED:        { label: "Livrée",           cls: "bg-green-100 text-green-700" },
+  CANCELLED:        { label: "Annulée",          cls: "bg-red-100 text-red-600" },
+  RETURN_REQUESTED: { label: "Retour demandé",   cls: "bg-orange-100 text-orange-700" },
+  CASH_REFUNDED:    { label: "Remboursé",        cls: "bg-purple-100 text-purple-700" },
 };
 
 const FILTERS = [
   { key: "all",       label: "Toutes" },
   { key: "active",    label: "En cours" },
-  { key: "delivered", label: "Livrees" },
-  { key: "cancelled", label: "Annulees" },
+  { key: "delivered", label: "Livrées" },
+  { key: "cancelled", label: "Annulées" },
 ] as const;
 
 type FilterKey = (typeof FILTERS)[number]["key"];
@@ -54,7 +64,10 @@ export default function CommandesPage() {
   useEffect(() => {
     if (!token) { setLoading(false); return; }
     ordersApi.list(token)
-      .then((res) => { setOrders((res as { data: Order[] }).data ?? []); })
+      .then((res) => {
+        const parsed = ListResponseSchema.safeParse(res);
+        setOrders(parsed.success ? parsed.data.data : []);
+      })
       .catch(() => setOrders([]))
       .finally(() => setLoading(false));
   }, [token]);
@@ -103,7 +116,7 @@ export default function CommandesPage() {
       ) : (
         <div className="space-y-4">
           {filtered.map((order) => {
-            const s = STATUS_LABELS[order.status as Status] ?? {
+            const s = STATUS_LABELS[order.status] ?? {
               label: order.status,
               cls: "bg-gray-100 text-gray-600",
             };
@@ -134,10 +147,10 @@ export default function CommandesPage() {
                     {formatFCFA(order.total)}
                   </span>
                   <Link
-                    href={`/compte/commandes/${order.id}`}
+                    href={`/compte/commandes/${encodeURIComponent(order.id)}`}
                     className="text-sm text-brand-navy hover:underline font-medium min-h-[44px] flex items-center"
                   >
-                    Voir le detail
+                    Voir le détail
                   </Link>
                 </div>
               </div>
