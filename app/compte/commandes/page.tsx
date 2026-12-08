@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ShoppingBag } from "@/lib/icons";
 import { formatFCFA } from "@/lib/utils";
-import { MOCK_ORDERS } from "@/lib/mock-data";
+import { ordersApi } from "@/lib/api";
+import { useAuthStore } from "@/store/auth";
 
 type Status =
   | "PENDING_CASH"
@@ -14,24 +15,30 @@ type Status =
   | "DELIVERED"
   | "CANCELLED";
 
+interface OrderItem {
+  product?: { name?: string };
+}
+
+interface Order {
+  id: string;
+  createdAt: string;
+  items: OrderItem[];
+  total: number;
+  status: Status;
+}
+
 const STATUS_LABELS: Record<Status, { label: string; cls: string }> = {
-  PENDING_CASH: { label: "En attente", cls: "bg-gray-100 text-gray-600" },
-  CONFIRMED: { label: "Confirmee", cls: "bg-blue-100 text-blue-700" },
-  PROCESSING: {
-    label: "En preparation",
-    cls: "bg-amber-100 text-amber-700",
-  },
-  SHIPPED: {
-    label: "En livraison",
-    cls: "bg-brand-navy/10 text-brand-navy",
-  },
-  DELIVERED: { label: "Livree", cls: "bg-green-100 text-green-700" },
-  CANCELLED: { label: "Annulee", cls: "bg-red-100 text-red-600" },
+  PENDING_CASH: { label: "En attente",      cls: "bg-gray-100 text-gray-600" },
+  CONFIRMED:    { label: "Confirmee",        cls: "bg-blue-100 text-blue-700" },
+  PROCESSING:   { label: "En preparation",   cls: "bg-amber-100 text-amber-700" },
+  SHIPPED:      { label: "En livraison",     cls: "bg-brand-navy/10 text-brand-navy" },
+  DELIVERED:    { label: "Livree",           cls: "bg-green-100 text-green-700" },
+  CANCELLED:    { label: "Annulee",          cls: "bg-red-100 text-red-600" },
 };
 
 const FILTERS = [
-  { key: "all", label: "Toutes" },
-  { key: "active", label: "En cours" },
+  { key: "all",       label: "Toutes" },
+  { key: "active",    label: "En cours" },
   { key: "delivered", label: "Livrees" },
   { key: "cancelled", label: "Annulees" },
 ] as const;
@@ -39,14 +46,22 @@ const FILTERS = [
 type FilterKey = (typeof FILTERS)[number]["key"];
 
 export default function CommandesPage() {
-  const [filter, setFilter] = useState<FilterKey>("all");
-  const orders = MOCK_ORDERS;
+  const { token } = useAuthStore();
+  const [orders, setOrders]   = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter]   = useState<FilterKey>("all");
+
+  useEffect(() => {
+    if (!token) { setLoading(false); return; }
+    ordersApi.list(token)
+      .then((res) => { setOrders((res as { data: Order[] }).data ?? []); })
+      .catch(() => setOrders([]))
+      .finally(() => setLoading(false));
+  }, [token]);
 
   const filtered = orders.filter((o) => {
     if (filter === "active")
-      return ["PENDING_CASH", "CONFIRMED", "PROCESSING", "SHIPPED"].includes(
-        o.status
-      );
+      return ["PENDING_CASH", "CONFIRMED", "PROCESSING", "SHIPPED"].includes(o.status);
     if (filter === "delivered") return o.status === "DELIVERED";
     if (filter === "cancelled") return o.status === "CANCELLED";
     return true;
@@ -58,7 +73,6 @@ export default function CommandesPage() {
         Mes commandes
       </h1>
 
-      {/* Filtres */}
       <div className="flex gap-2 mb-6 overflow-x-auto scrollbar-hide">
         {FILTERS.map(({ key, label }) => (
           <button
@@ -75,11 +89,16 @@ export default function CommandesPage() {
         ))}
       </div>
 
-      {/* Liste */}
-      {filtered.length === 0 ? (
+      {loading ? (
+        <div className="space-y-4">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="bg-white rounded-xl border border-gray-100 h-24 animate-pulse" />
+          ))}
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="text-center py-16 text-gray-400">
           <ShoppingBag className="w-12 h-12 mx-auto mb-3 opacity-30" />
-          <p>Aucune commande dans cette categorie</p>
+          <p>Aucune commande dans cette catégorie</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -88,30 +107,22 @@ export default function CommandesPage() {
               label: order.status,
               cls: "bg-gray-100 text-gray-600",
             };
-            const dateStr = new Date(order.createdAt).toLocaleDateString(
-              "fr-CI",
-              { day: "2-digit", month: "long", year: "numeric" }
-            );
+            const dateStr = new Date(order.createdAt).toLocaleDateString("fr-CI", {
+              day: "2-digit", month: "long", year: "numeric",
+            });
             const itemNames = (order.items ?? [])
               .map((i) => i.product?.name ?? "")
               .filter(Boolean)
               .join(" - ");
 
             return (
-              <div
-                key={order.id}
-                className="bg-white rounded-xl border border-gray-100 shadow-sm p-4"
-              >
+              <div key={order.id} className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div className="min-w-0 flex-1">
-                    <p className="font-display font-bold text-gray-900 truncate">
-                      #{order.id}
-                    </p>
+                    <p className="font-display font-bold text-gray-900 truncate">#{order.id}</p>
                     <p className="text-xs text-gray-400">{dateStr}</p>
                   </div>
-                  <span
-                    className={`text-xs px-2.5 py-1 rounded-full font-medium whitespace-nowrap shrink-0 ${s.cls}`}
-                  >
+                  <span className={`text-xs px-2.5 py-1 rounded-full font-medium whitespace-nowrap shrink-0 ${s.cls}`}>
                     {s.label}
                   </span>
                 </div>

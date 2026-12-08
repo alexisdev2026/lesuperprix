@@ -5,39 +5,6 @@ import Link from "next/link";
 import { HiArrowRight, HiChevronLeft, HiChevronRight } from "react-icons/hi2";
 import type { Banner } from "@/types";
 
-const FALLBACK_BANNERS: Banner[] = [
-  {
-    id: "promo-1",
-    type: "PROMO",
-    bg: "#0D1A2E",
-    title: "Jusqu'à -30% sur une sélection de produits",
-    subtitle: "Équipez-vous avec les meilleures marques et profitez de nos offres limitées. Payez cash à la livraison.",
-    ctaLabel: "Voir l'offre",
-    link: "/ventes-flash",
-    imageUrl: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=1400&q=90",
-  },
-  {
-    id: "promo-2",
-    type: "PROMO",
-    bg: "#1A3A5C",
-    title: "Nouveaux smartphones — livrés en 24h",
-    subtitle: "Les derniers modèles en stock directement à Abidjan. Zéro avance, payez le livreur à réception.",
-    ctaLabel: "Voir les smartphones",
-    link: "/categories/telephones",
-    imageUrl: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=1400&q=90",
-  },
-  {
-    id: "promo-3",
-    type: "PROMO",
-    bg: "#1A4A1A",
-    title: "Mode & accessoires — nouvelle collection",
-    subtitle: "Vêtements, chaussures et accessoires tendance livrés chez vous partout en Côte d'Ivoire.",
-    ctaLabel: "Explorer la mode",
-    link: "/categories/mode-femme",
-    imageUrl: "https://images.unsplash.com/photo-1445205170230-053b83016050?w=1400&q=90",
-  },
-];
-
 const INTERVAL = 6000;
 
 interface Props {
@@ -45,7 +12,7 @@ interface Props {
 }
 
 export default function PromoBannerCarousel({ banners }: Props) {
-  const slides = banners && banners.length > 0 ? banners : FALLBACK_BANNERS;
+  const slides = banners && banners.length > 0 ? banners : [];
   const [current, setCurrent]   = useState(0);
   const [progress, setProgress] = useState(0);
   const [paused, setPaused]     = useState(false);
@@ -62,7 +29,6 @@ export default function PromoBannerCarousel({ banners }: Props) {
   const next = () => goTo((current + 1) % slides.length);
   const prev = () => goTo((current - 1 + slides.length) % slides.length);
 
-  // Progress bar + auto-advance
   useEffect(() => {
     if (slides.length <= 1) return;
     setProgress(0);
@@ -74,7 +40,6 @@ export default function PromoBannerCarousel({ banners }: Props) {
         const pct = Math.min(100, (elapsed / INTERVAL) * 100);
         setProgress(pct);
       } else {
-        // freeze start so progress resumes from where it was
         startRef.current = Date.now() - (progress / 100) * INTERVAL;
       }
       rafRef.current = requestAnimationFrame(tick);
@@ -96,6 +61,8 @@ export default function PromoBannerCarousel({ banners }: Props) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current, slides.length]);
 
+  if (!slides.length) return null;
+
   const slide = slides[current];
 
   return (
@@ -105,7 +72,6 @@ export default function PromoBannerCarousel({ banners }: Props) {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* Background images */}
       {slides.map((s, i) => (
         <div
           key={s.id}
@@ -130,7 +96,6 @@ export default function PromoBannerCarousel({ banners }: Props) {
         </div>
       ))}
 
-      {/* Contenu */}
       <div className="relative z-20 h-full flex flex-col justify-center px-10 md:px-16 max-w-xl">
         <span className="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-sm text-white text-xs font-bold px-3 py-1.5 rounded-full mb-4 font-sans w-fit border border-white/20">
           <span className="w-1.5 h-1.5 rounded-full bg-brand-orange animate-pulse" />
@@ -156,7 +121,6 @@ export default function PromoBannerCarousel({ banners }: Props) {
         </Link>
       </div>
 
-      {/* Flèches */}
       {slides.length > 1 && (
         <>
           <button
@@ -176,7 +140,6 @@ export default function PromoBannerCarousel({ banners }: Props) {
         </>
       )}
 
-      {/* Dots + compteur + barre de progression — centrés */}
       {slides.length > 1 && (
         <div className="absolute bottom-0 left-0 right-0 z-30 pb-4 flex flex-col items-center gap-2">
           <div className="flex items-center gap-3">

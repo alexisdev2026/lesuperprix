@@ -9,7 +9,6 @@ import {
   CategoryRowSkeleton,
 } from "@/components/ui/Skeleton";
 import type { Banner, Category } from "@/types";
-import { CATEGORIES as MOCK_CATEGORIES, BANNERS as MOCK_BANNERS } from "@/lib/mock-data";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
 
@@ -30,10 +29,10 @@ export default async function HomePage() {
     apiFetch<Category[]>("/categories"),
   ]);
 
-  const banners    = (apiBanners  as Banner[]  ).length > 0 ? (apiBanners   as Banner[]  ) : MOCK_BANNERS;
-  const categories = (apiCategories as Category[]).length > 0 ? (apiCategories as Category[]) : MOCK_CATEGORIES;
+  const banners    = apiBanners    as Banner[];
+  const categories = apiCategories as Category[];
 
-  const heroBanners = (banners as Banner[]).filter(
+  const heroBanners = banners.filter(
     (b) => b.type === "HERO" || b.type === "PROMO"
   );
 
@@ -51,7 +50,7 @@ export default async function HomePage() {
         <FlashSalesAsync />
       </Suspense>
 
-      {/* 4 — Produits par catégorie (carousel promo injecté avant Mode Femme) */}
+      {/* 4 — Produits par catégorie */}
       <Suspense
         fallback={
           <div className="space-y-6">
@@ -64,7 +63,7 @@ export default async function HomePage() {
         <CategoryRowsAsync categories={categories} />
       </Suspense>
 
-      {/* 6 — Newsletter */}
+      {/* 5 — Newsletter */}
       <NewsletterForm />
 
     </div>
