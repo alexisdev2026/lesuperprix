@@ -14,7 +14,6 @@ const FALLBACK_MESSAGES = [
   "Livraison express Abidjan 24h — Grand Bassam & environs 48h",
   "Commandez maintenant, payez quand le livreur arrive",
   "Retour gratuit sous 7 jours — sans condition",
-  "+10 000 clients satisfaits en Côte d'Ivoire",
   "Inscrivez-vous et obtenez 10% sur votre première commande",
 ];
 

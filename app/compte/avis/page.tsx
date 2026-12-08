@@ -1,43 +1,59 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { z } from "zod";
 import { Star, Package, CheckCircle } from "@/lib/icons";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import { useToastStore } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { ordersApi, reviewsApi } from "@/lib/api";
+import { useAuthStore } from "@/store/auth";
 
 interface PendingReview {
   id: string;
   orderId: string;
+  productId: string;
   productName: string;
-  productImage: string;
   deliveredAt: string;
 }
 
-const PENDING_REVIEWS: PendingReview[] = [
-  {
-    id: "r1",
-    orderId: "OFO-2026-003",
-    productName: "Casque Bluetooth JBL Tune 520BT",
-    productImage: "/placeholder-headphone.jpg",
-    deliveredAt: "2026-05-22",
-  },
-  {
-    id: "r2",
-    orderId: "OFO-2026-007",
-    productName: "Batterie Externe Anker 20000 mAh",
-    productImage: "/placeholder-powerbank.jpg",
-    deliveredAt: "2026-05-24",
-  },
-  {
-    id: "r3",
-    orderId: "OFO-2026-009",
-    productName: "Montre Connectee Xiaomi Band 8",
-    productImage: "/placeholder-smartwatch.jpg",
-    deliveredAt: "2026-05-25",
-  },
-];
+const OrderItemSchema = z.object({
+  productId: z.string().optional(),
+  product: z.object({ id: z.string().optional(), name: z.string().optional() }).optional(),
+});
+
+const OrderSchema = z.object({
+  id: z.string(),
+  status: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string().optional(),
+  items: z.array(OrderItemSchema).default([]),
+});
+
+const ListResponseSchema = z.object({ data: z.array(OrderSchema) });
+
+/** Produits des commandes livrées, dédoublonnés par produit. */
+function toPendingReviews(orders: z.infer<typeof OrderSchema>[]): PendingReview[] {
+  const seen = new Set<string>();
+  const result: PendingReview[] = [];
+  for (const order of orders) {
+    if (order.status !== "DELIVERED") continue;
+    for (const item of order.items) {
+      const productId = item.productId ?? item.product?.id;
+      if (!productId || seen.has(productId)) continue;
+      seen.add(productId);
+      result.push({
+        id: `${order.id}-${productId}`,
+        orderId: order.id,
+        productId,
+        productName: item.product?.name ?? "Produit",
+        deliveredAt: order.updatedAt ?? order.createdAt,
+      });
+    }
+  }
+  return result;
+}
 
 function StarInput({
   value,
@@ -79,7 +95,21 @@ function StarInput({
 
 export default function AvisPage() {
   const { show } = useToastStore();
-  const [pendingItems, setPendingItems] = useState<PendingReview[]>(PENDING_REVIEWS);
+  const token = useAuthStore((s) => s.token);
+  const [pendingItems, setPendingItems] = useState<PendingReview[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+
+  useEffect(() => {
+    if (!token) { setLoading(false); return; }
+    ordersApi.list(token)
+      .then((res) => {
+        const parsed = ListResponseSchema.safeParse(res);
+        setPendingItems(parsed.success ? toPendingReviews(parsed.data.data) : []);
+      })
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false));
+  }, [token]);
   const [modalOpen, setModalOpen] = useState(false);
   const [target, setTarget] = useState<PendingReview | null>(null);
   const [rating, setRating] = useState(0);
@@ -99,14 +129,22 @@ export default function AvisPage() {
   };
 
   const handleSubmit = async () => {
-    if (!target || rating === 0 || comment.trim().length < 10) return;
+    if (!target || !token || rating === 0 || comment.trim().length < 10) return;
     setSubmitting(true);
-    // Simulation d'un appel API
-    await new Promise((r) => setTimeout(r, 600));
-    setPendingItems((prev) => prev.filter((p) => p.id !== target.id));
-    show("Avis publie avec succes !", "success");
-    setSubmitting(false);
-    closeModal();
+    try {
+      await reviewsApi.create(token, {
+        productId: target.productId,
+        rating,
+        comment: comment.trim(),
+      });
+      setPendingItems((prev) => prev.filter((p) => p.id !== target.id));
+      show("Avis publié avec succès !", "success");
+      closeModal();
+    } catch (err) {
+      show(err instanceof Error ? err.message : "Impossible de publier l'avis", "error");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const canSubmit = rating > 0 && comment.trim().length >= 10;
@@ -120,16 +158,34 @@ export default function AvisPage() {
         </p>
       </div>
 
-      {pendingItems.length === 0 ? (
+      {loading ? (
+        <div className="space-y-4" aria-busy="true">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex items-center gap-4 animate-pulse">
+              <div className="w-16 h-16 rounded-xl bg-gray-100 flex-shrink-0" />
+              <div className="flex-1 space-y-2">
+                <div className="h-4 bg-gray-100 rounded w-2/3" />
+                <div className="h-3 bg-gray-100 rounded w-1/3" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : loadError ? (
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-12 text-center">
+          <p className="text-gray-500 text-sm font-sans">
+            Impossible de charger vos achats. Réessayez plus tard.
+          </p>
+        </div>
+      ) : pendingItems.length === 0 ? (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-12 text-center">
           <div className="w-16 h-16 rounded-full bg-green-50 flex items-center justify-center mx-auto mb-4">
             <CheckCircle size={32} className="text-green-500" />
           </div>
           <h2 className="font-display font-bold text-gray-900 text-lg mb-1">
-            Merci pour vos avis !
+            Aucun avis en attente
           </h2>
           <p className="text-gray-400 text-sm font-sans">
-            Vous avez note tous vos achats recents.
+            Les produits de vos commandes livrées apparaîtront ici.
           </p>
         </div>
       ) : (

@@ -214,6 +214,12 @@ export const vendorsApi = {
     }),
   me: (token: string) =>
     request<unknown>("/vendors/me", { headers: authHeader(token) }),
+  updateMe: (token: string, data: unknown) =>
+    request<unknown>("/vendors/me", {
+      method: "PATCH",
+      body: JSON.stringify(data),
+      headers: authHeader(token),
+    }),
   stats: (token: string) =>
     request<unknown>("/vendors/me/stats", { headers: authHeader(token) }),
 };
