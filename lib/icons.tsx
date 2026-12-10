@@ -77,6 +77,8 @@ export {
   HiArrowLeftOnRectangle as LogOut,
   HiCog6Tooth            as Settings,
   HiKey                  as KeyRound,
+  HiClipboardDocumentCheck as ClipboardCheck,
+  HiSparkles             as Sparkles,
 } from "react-icons/hi2";
 
 // LucideIcon type → IconType (compatibilité avec les props existants)

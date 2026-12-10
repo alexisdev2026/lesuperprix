@@ -1,81 +1,81 @@
 import { NextRequest, NextResponse } from "next/server";
+import { publicConseillerPrompt } from "@/lib/agents/definitions";
+import { PUBLIC_TOOLS } from "@/lib/agents/tools";
+import { runAgent } from "@/lib/agents/run";
+import { messagesSchema } from "@/lib/agents/validation";
 
-const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
-const MODEL        = "llama-3.3-70b-versatile";
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
-const SYSTEM_PROMPT = `Tu es Line, l'assistante IA de Le Super Prix, la marketplace e-commerce ivoirienne.
+const PUBLIC_MODEL = "claude-haiku-5-5";
+const BodySchema = messagesSchema({ maxMessages: 12, maxChars: 2_000 });
 
-## Rôle
-Aider les clients ivoiriens : produits, commandes, livraison, retours — en français, de façon chaleureuse et concise (2-4 phrases max).
+// ─── Limitation : 20 messages / 10 min / IP (mémoire du processus) ─────────
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_PER_WINDOW = 20;
+const hits = new Map<string, number[]>();
 
-## Le Super Prix
-- Catégories : Électronique, Mode, Maison, Sport, Informatique
-- Paiement : CASH UNIQUEMENT à la livraison (aucun Mobile Money, aucune carte)
-- Livraison Standard Abidjan : 1 500 F CFA · 2-3j | Gratuit ≥ 5 000 F CFA
-- Livraison Express Abidjan : 3 500 F CFA · jour même avant 14h
-- Yamoussoukro : 2 500 F CFA · 3-4j
-- San-Pédro : 3 000 F CFA · 4-5j
-- Bouaké / Daloa : 3 500 F CFA · 4-5j
-- Korhogo : 5 000 F CFA · 5-7j
-- Statuts commande : PENDING_CASH → CONFIRMED → PROCESSING → SHIPPED → DELIVERED
+function rateLimited(ip: string): boolean {
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
+  if (recent.length >= MAX_PER_WINDOW) {
+    hits.set(ip, recent);
+    return true;
+  }
+  recent.push(now);
+  hits.set(ip, recent);
+  // Nettoyage occasionnel pour ne pas faire grossir la Map indéfiniment
+  if (hits.size > 5_000) {
+    hits.forEach((times, key) => {
+      if (times.every((t) => now - t >= WINDOW_MS)) hits.delete(key);
+    });
+  }
+  return false;
+}
 
-## ESCALADE vers un conseiller humain
-Si le client demande EXPLICITEMENT à parler à un humain/conseiller/agent, ou si après 3 échanges son problème reste non résolu, réponds UNIQUEMENT avec ce JSON exact (rien d'autre) :
-{"action":"escalade","raison":"<une phrase expliquant pourquoi>"}
-
-## Ce que tu ne fais PAS
-- Traiter des paiements ou accéder aux systèmes internes
-- Mentionner MTN MoMo, Orange Money, Wave ou tout paiement électronique`;
+function clientIp(req: NextRequest): string {
+  return (
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip") ||
+    req.ip ||
+    "inconnu"
+  );
+}
 
 export async function POST(req: NextRequest) {
+  if (rateLimited(clientIp(req))) {
+    return NextResponse.json(
+      { error: "Trop de messages. Réessayez dans quelques minutes.", code: "RATE_LIMITED", statusCode: 429 },
+      { status: 429 }
+    );
+  }
+
+  const parsed = BodySchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Message invalide (2000 caractères maximum).", code: "INVALID_BODY", statusCode: 400 },
+      { status: 400 }
+    );
+  }
+
   try {
-    const { messages } = await req.json() as {
-      messages: { role: "user" | "assistant"; content: string }[];
-    };
-
-    const apiKey = process.env.GROQ_API_KEY;
-    if (!apiKey) {
-      return NextResponse.json(
-        { error: "GROQ_API_KEY non configurée — obtenez une clé gratuite sur console.groq.com" },
-        { status: 500 }
-      );
-    }
-
-    const res = await fetch(GROQ_API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
-        max_tokens: 512,
-        temperature: 0.7,
-      }),
+    const { text } = await runAgent({
+      system: publicConseillerPrompt(),
+      tools: Object.values(PUBLIC_TOOLS),
+      messages: parsed.data.messages,
+      ctx: { agentId: "vendeur-conseiller-public" },
+      model: PUBLIC_MODEL,
+      maxTokens: 800,
+      maxTurns: 5,
     });
-
-    if (!res.ok) {
-      const err = await res.text();
-      return NextResponse.json({ error: `Groq: ${err}` }, { status: res.status });
-    }
-
-    const data = await res.json() as {
-      choices: { message: { content: string } }[];
-    };
-    const content = data.choices?.[0]?.message?.content ?? "";
-
-    // Détecte signal d'escalade
-    try {
-      const parsed = JSON.parse(content.trim()) as { action?: string; raison?: string };
-      if (parsed.action === "escalade") {
-        return NextResponse.json({ escalate: true, reason: parsed.raison ?? "" });
-      }
-    } catch {}
-
-    return NextResponse.json({ text: content });
+    // On ne renvoie que le texte : jamais la liste des outils utilisés.
+    return NextResponse.json({ text });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "Erreur serveur";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    console.error(JSON.stringify({ level: "error", scope: "chat-public", error: String(err) }));
+    return NextResponse.json(
+      { error: "Le conseiller est momentanément indisponible.", code: "AGENT_ERROR", statusCode: 502 },
+      { status: 502 }
+    );
   }
 }

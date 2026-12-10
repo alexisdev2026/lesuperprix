@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { Header, Footer, Topbar } from "@/components/layout";
 import FlashBar from "@/components/layout/FlashBar";
-import ChatWidget from "@/components/chat/ChatWidget";
+import ChatVendeur from "@/components/ChatVendeur";
 import ScrollToTop from "@/components/ui/ScrollToTop";
 
 const DASHBOARD_PREFIXES = ["/vendeur", "/admin"];
@@ -25,7 +25,7 @@ export default function ConditionalLayout({ children }: { children: React.ReactN
       <Header />
       <main className="min-h-screen">{children}</main>
       <Footer />
-      <ChatWidget />
+      <ChatVendeur />
       <ScrollToTop />
     </>
   );
