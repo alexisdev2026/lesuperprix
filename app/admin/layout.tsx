@@ -21,12 +21,14 @@ import {
   Menu,
   X,
   SlidersHorizontal,
+  Sparkles,
 } from "@/lib/icons";
 import { useAuthStore } from "@/store/auth";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
   { label: "Dashboard",       href: "/admin",                icon: LayoutDashboard, exact: true  },
+  { label: "Agents IA",       href: "/admin/agents",         icon: Sparkles,        exact: false },
   { label: "Produits",        href: "/admin/produits",       icon: Package,         exact: false },
   { label: "Commandes",       href: "/admin/commandes",      icon: ShoppingBag,     exact: false },
   { label: "Utilisateurs",    href: "/admin/utilisateurs",   icon: Users,           exact: false },
